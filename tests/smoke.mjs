@@ -32,5 +32,13 @@ async function page(w,h){const pg=await browser.newPage({viewport:{width:w,heigh
 /* 4. un match simulé jusqu'au bout */
 {const pg=await page(390,844);await pg.evaluate(()=>{startMatch();closeModal()});await pg.waitForTimeout(1500);await pg.evaluate(()=>{closeModal();finishFast()});await pg.waitForTimeout(1500);
   ok(await pg.evaluate(()=>!!(ui.match&&ui.match.done)),'match simulé terminé');ok(pg.errs.length===0,'simulation sans erreur '+(pg.errs[0]||''));await pg.close()}
+/* 5. carrière : réputation, scènes, match d'essai */
+{const pg=await page(390,844);for(let k=0;k<3;k++){await pg.evaluate(()=>{closeModal();startMatch();closeModal()});await pg.waitForTimeout(600);await pg.evaluate(()=>{closeModal();finishFast()});await pg.waitForTimeout(600);await pg.evaluate(()=>{closeModal();document.querySelectorAll('.replay').forEach(x=>x.remove());ui.match=null;ui.tab='club';render();closeModal()})}
+  const c=await pg.evaluate(()=>S.car&&[S.car.rep,S.car.seasons[S.season].m,S.car.q.length]);ok(c&&c[0]>0&&c[1]===3,'carrière : réputation gagnée sur 3 matchs ('+(c&&c[0])+')');
+  await pg.evaluate(()=>openCareer());ok(await pg.evaluate(()=>!!document.querySelector('.car .carladder')),'carrière : page « Ma carrière »');
+  await pg.evaluate(()=>{closeModal();openCarScene('rank4')});await pg.waitForTimeout(300);await pg.click('[data-act=carch][data-v="rank4|capOui"]');ok(await pg.evaluate(()=>S.car.ch.captain===true),'carrière : choix du brassard');
+  await pg.evaluate(()=>{S.car.rank=3;openCarScene('offer'+S.season)});await pg.waitForTimeout(300);await pg.click('[data-act=carch][data-v$="|essai"]');await pg.waitForTimeout(1200);
+  ok(await pg.evaluate(()=>ui.match&&ui.match.special==='cartrial'),'carrière : match d’essai lancé');await pg.evaluate(()=>{closeModal();finishFast()});await pg.waitForTimeout(1200);
+  ok(await pg.evaluate(()=>!S.carBak&&!S.players.some(p=>String(p.id).startsWith('carg_'))&&S.teams[0].name!==team(S.car.trialClub).name),'carrière : équipe restaurée après l’essai');ok(pg.errs.length===0,'carrière sans erreur '+(pg.errs[0]||''));await pg.close()}
 await browser.close();
 console.log(fails?`\n${fails} test(s) en échec`:'\nTous les tests passent ✔');process.exit(fails?1:0);

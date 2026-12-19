@@ -11,7 +11,7 @@ function renderClub(){
   hubsMigrate();missionsEnsure();if(S.cm&&S.cm.club)tip('mission');
   applyOwned();transferCheck();sagaCheck();if(S.round>=2&&!S.seasonDone&&(!S.mystery||S.mystery.season!==S.season)){mysteryNew();save();setTimeout(()=>toast('🔍 Catastrophe ! Le trophée du club a disparu de la vitrine… Mène l’enquête !'),1200)}if(S.newRivalNote&&S.newRivalNote.season===S.season&&!S.newRivalNote.shown){S.newRivalNote.shown=true;const c=capOf(S.newRivalNote.id);setTimeout(()=>toast(`😤 Nouveau rival : ${c.name}, capitaine de ${team(S.newRivalNote.id).name}, ${c.story} !`),1500)}
   ui.clubExtra=mysteryHTML()+missionsHTML()+chestHTML()+realHTML()+schoolBannerHTML()+worldBannerHTML()+eventBannerHTML()+(S.packs>0?`<button class="btn go packcta" data-act="packopen">🎁 ${S.packs} pochette${S.packs>1?'s':''} de cartes à ouvrir !</button>`:'')+euroBannerHTML()+(S.seasonDone?'':bossBannerHTML());
-  storyCheck(); rivPostCheck(); recruitCheck();
+  storyCheck(); rivPostCheck(); recruitCheck(); carCheck();
   setTimeout(()=>{if(S&&S.celebrate&&ui.tab==='club'){S.celebrate=false;save();const r=S.palmares[S.palmares.length-1];if(r&&r.move!=='down'){SND.fanfare(true);SND.say(r.grand?'Grand champion ! Bravo !':r.rank===1?'Champion ! Bravo !':r.move==='up'?'Montée ! Bravo !':'Bravo pour cette saison !',true)}if(r&&r.move!=='down')celebrate(r.grand?'GRAND CHAMPION !':r.rank===1?'CHAMPION !':r.move==='up'?'MONTÉE !':'BRAVO !',`${LEAGUE[r.div??2]} · ${r.rank}${r.rank===1?'er':'e'}`)}},400);
   const f=nextMatch(), tb=table(), me=S.teams[0];
   let hero;
@@ -32,7 +32,7 @@ function renderClub(){
     <p style="font-size:22px;margin:0"><b>${esc(S.last.txt)}</b></p>
     ${S.last.scorers?`<p class="hint">Buts : ${esc(S.last.scorers)}</p>`:''}
     ${S.last.motm?`<p class="hint">⭐ Joueur du match : ${esc(S.last.motm)}</p>`:''}${(S.gazettes||[]).length?'<button class="btn blue sm" data-act="gazgo">📰 Lire la Gazette</button>':''}</div>`:'';
-  $('#app').innerHTML=`<div class="grid"><div>${natBanner()}${clubTodo()}${heroMini()}${hero}${last}</div>
+  $('#app').innerHTML=`<div class="grid"><div>${natBanner()}${clubTodo()}${heroMini()}${carMiniHTML()}${hero}${last}</div>
     <div>${hubGridHTML()}<div class="panel"><h2>Classement ${LEAGUE[S.div]}</h2>${tableHTML(tb,true)}
     <p class="hint" style="margin-top:12px">${S.trained?'Entraînement de la semaine : fait ✔':'Pas encore d’entraînement cette semaine.'}</p></div></div></div>`;
   setTimeout(()=>{if(ui.tab!=='club'||ui.match)return;coachMaybe('club');if(!document.querySelector('.cmk'))unlockPopup()},S.cm&&S.cm.club?1100:350);

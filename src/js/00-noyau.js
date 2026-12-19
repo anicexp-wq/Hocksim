@@ -7,7 +7,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* deux parties séparées : U12 et U10 */
 const SLOTS={u12:{cat:'U12',key:'hockey-manager-junior-u12-v1'},u10:{cat:'U10',key:'hockey-manager-junior-u10-v1'},u8:{cat:'U8',key:'hockey-manager-junior-u8-v1'}};
-const APP_V='v101';
+const APP_V='v102';
 let SLOT=(()=>{try{return localStorage.getItem('hmj-slot')||'u12'}catch(e){return 'u12'}})();
 const keyOf=()=>SLOTS[SLOT].key;
 function save(){try{localStorage.setItem(keyOf(),JSON.stringify(S))}catch(e){}}
@@ -188,6 +188,7 @@ function migrate(){if(!S)return;
     if(S.coopG){try{coopEnd({})}catch(e){S.hero=S.coopG.orig;S.coopG=null}fix=true}
     if(S.dreamBak){try{dreamTeamEnd(false)}catch(e){S.dreamBak=null}fix=true}
     if(S.natBak){try{natRestore()}catch(e){S.natBak=null}fix=true}
+    if(S.carBak){try{carRestore()}catch(e){S.carBak=null}fix=true}
     S.players=S.players.filter(p=>!(p.guest&&String(p.id).startsWith('guest_')));
     if(S.hero&&!S.players.some(p=>p.id===S.hero)){const nm=S.cat==='U8'?'Oriem':S.cat==='U10'?'Anako':'Ereor',h=S.players.find(p=>p.name===nm)||S.players.find(p=>p.pos!=='G');S.hero=h?h.id:null;fix=true}
     if(fix){S.squad=(S.squad||[]).filter(id=>S.players.some(p=>p.id===id));healthySquad();save();if(ui.tab==='club')render()}},0);

@@ -18,6 +18,7 @@ const FEAT=[
  {k:'tactic',h:'train',ic:'📋',n:'Tableau tactique',d:'Dessine ta combinaison à jouer en match.',at:4,act:'tactic'},
  {k:'reel',h:'train',at:3,html:()=>realHTML()},
  {k:'herocard',h:'joueur',at:0,html:()=>S.heroMode?heroCard():''},
+ {k:'carriere',h:'joueur',ic:'📖',n:'Ma carrière',d:'Ton rang, tes objectifs, ton rival et ton histoire.',at:0,act:'carriere',show:()=>carOn(),badge:()=>S.car&&S.car.q.length?'nouveau':''},
  {k:'skills',h:'joueur',ic:'🌳',n:'Compétences',d:'Dribbleur, buteur, mur ou meneur ?',at:0,act:'skills',show:()=>S.heroMode&&heroP(),badge:()=>skAvail()?skAvail()+' pt à placer':''},
  {k:'look',h:'joueur',ic:'🎨',n:'Look et coup spécial',d:'Coiffure, crosse, célébration, cri de but…',at:0,act:'lookopen',show:()=>S.heroMode&&heroP()},
  {k:'talents',h:'joueur',ic:'🌳',n:'Talents',d:'Buteur, meneur ou roc : choisis ton style.',at:4,act:'talents',show:()=>S.heroMode&&heroP(),badge:()=>talPts()?talPts()+' point'+(talPts()>1?'s':''):''},
@@ -259,6 +260,10 @@ document.addEventListener('click',e=>{
   else if(a==='sndclose'){const p=$('#sndPop');if(p)p.remove()}
   else if(a==='look'){const H=heroP();if(H){const L=lookOf(H),k=b.dataset.k;L[k]=['hair','hc','skin','eye','head','eyeS'].includes(k)?+v:k==='freck'||k==='blush'?v==='true':v;unlock(k==='celeb'?'celeb':'style');save();render();openLook()}}
   else if(a==='lookopen'){openLook()}
+  else if(a==='carriere'){openCareer()}
+  else if(a==='carscene'){openCarScene(v,true)}
+  else if(a==='carreplay'){openCareer()}
+  else if(a==='carch'){const [id,val]=v.split('|');carChoice(id,val);closeModal();render();if(ui.tab==='club')carCheck()}
   else if(a==='skills'){openSkills()}
   else if(a==='daily'){openDaily()}
   else if(a==='dailygo'){dailyGo()}
@@ -293,7 +298,7 @@ document.addEventListener('click',e=>{
   else if(a==='endmatch'){SND.crowd(false);closeModal();ui.match=null;ui.tab=v;render();window.scrollTo(0,0)}
   else if(a==='newseason'){
     (S.moves||[]).forEach(([id,nd])=>{const t=team(id);const up=nd<t.div;t.div=nd;if(id!==0){const k=up?3:-3;t.att+=k;t.def+=k;t.mid+=k;t.gk+=k}});S.moves=null;S.div=team(0).div;
-    S.season++;S.round=0;S.fixtures=divFixtures();S.last=null;S.trained=false;S.trainMsg=null;
+    S.season++;S.round=0;S.fixtures=divFixtures();S.last=null;S.trained=false;S.trainMsg=null;try{carNewSeason()}catch(e){}
     S.players.forEach(p=>{const c=p.career||(p.career={goals:0,apps:0,mins:0,motm:0});c.goals+=p.goals;c.apps+=p.apps;c.mins+=p.mins;c.motm+=p.motm;
       p.goals=0;p.mins=0;p.apps=0;p.motm=0;p.hist=[];p.energy=100;p.base={att:p.att,def:p.def,vit:p.vit,tech:p.tech}});
     S.seasonDone=false;S.heroNotes=[];S.celebrate=false;S.unbeaten=0;

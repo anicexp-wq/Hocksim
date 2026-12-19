@@ -261,7 +261,7 @@ function finishFast(){
   updateMatchView(); finalize(M);
 }
 function finalize(M){
-  if(M.cup&&M.us===M.them&&M.so==null&&!M.finalized&&M.special!=='coop'&&M.special!=='tour'&&M.special!=='dream'&&M.special!=='daily'){
+  if(M.cup&&M.us===M.them&&M.so==null&&!M.finalized&&M.special!=='coop'&&M.special!=='tour'&&M.special!=='dream'&&M.special!=='daily'&&M.special!=='cartrial'){
     if(M.fast){M.so=R()<.5?0:1;M.soScore=M.so===0?'4-3':'3-4'}
     else{setTimeout(()=>openShootout({mode:'cpu',title:M.special?`${M.special==='euro'?'Coupe d’Europe':M.special==='world'?'Mondial des clubs':M.special==='school'?'Tournoi des écoles':M.special==='dream'?'Match des étoiles':'Défi du Boss'} · tirs au but`:`Coupe · ${CUPN[M.cupStage]} · tirs au but`,teams:[soTeamSave(S),soTeamAI(M.opp)],
       onEnd:(w,a,b)=>{M.so=w;M.soScore=`${a}-${b}`;if(w===0)unlock('so_win');closeModal();M.fast=true;finalize(M)}}),1400);return}
@@ -281,7 +281,7 @@ function finalize(M){
     const gain=15+h.g*20+h.a*15+h.rec*6+(h.sv||0)*6+h.ok*5+(objOk?40:0), before=lvlOf(H);H.xp=(H.xp||0)+gain;H.ast=(H.ast||0)+h.a;
     const up=lvlOf(H)-before;H.pts=(H.pts||0)+up;{const L2=lvlOf(H);Object.values(GESTES).forEach(g=>{if(g.lv>before&&g.lv<=L2&&!M.fast)setTimeout(()=>toast(`🏑 Nouveau geste débloqué : ${g.ic} ${g.n} !`),3200)})}heroRes={note,obj:objOk,gain,up,h:{...h}}}
   const cupWin=M.cup&&(M.us>M.them||(M.us===M.them&&M.so===0));
-  S.last={txt:`${M.special?`${{euro:'Coupe d’Europe',world:'Mondial des clubs',school:'Tournoi des écoles',boss:'Défi du Boss',dream:'Match des étoiles',coop:'Match des frères',daily:'Défi du jour',nat:'Sélection nationale',tour:'Tournée mondiale'}[M.special]||'Match spécial'} : ${cupWin?'victoire':'défaite'} ·`:M.cup?`Coupe (${CUPN[M.cupStage].toLowerCase()}) : ${cupWin?'qualifiés':'éliminés'} ·`:res} ${M.us} - ${M.them}${M.soScore?` (t.a.b. ${M.soScore})`:''} contre ${M.opp.name}`,scorers,motm:motm?motm.name:null,hero:heroRes};
+  S.last={txt:`${M.special?`${{euro:'Coupe d’Europe',world:'Mondial des clubs',school:'Tournoi des écoles',boss:'Défi du Boss',dream:'Match des étoiles',coop:'Match des frères',daily:'Défi du jour',nat:'Sélection nationale',cartrial:'Match d’essai',tour:'Tournée mondiale'}[M.special]||'Match spécial'} : ${cupWin?'victoire':'défaite'} ·`:M.cup?`Coupe (${CUPN[M.cupStage].toLowerCase()}) : ${cupWin?'qualifiés':'éliminés'} ·`:res} ${M.us} - ${M.them}${M.soScore?` (t.a.b. ${M.soScore})`:''} contre ${M.opp.name}`,scorers,motm:motm?motm.name:null,hero:heroRes};
   S.players.forEach(p=>p.energy=Math.min(100,p.energy+24));
   if(S.heroMode&&heroRes){S.heroNotes=(S.heroNotes||[]);S.heroNotes.push(heroRes.note)}
   {const won=M.us>M.them||(M.cup&&M.us===M.them&&M.so===0);if(won)missionEv('win');if(M.them===0)missionEv('clean');if(M.us>=3)missionEv('goals3');if(S.heroMode&&S.hero&&(cnt[S.hero]||0)>0)missionEv('heroGoal');if(Object.values(M.played).filter(x=>x>0).length>=11)missionEv('allplay')}
@@ -292,7 +292,7 @@ function finalize(M){
    if(!M.fast&&R()<.18)setTimeout(()=>toast(pick(HINTS)),3200)}
   if(S.heroMode&&S.hero&&(M.played[S.hero]||0)>=20)S.players.forEach(p=>{if(p.id===S.hero)return;if((M.played[p.id]||0)>=20)affAdd(p.id,2);else if(!S.squad.includes(p.id))affAdd(p.id,-1)});
   if(M.cap){const R0=riv(M.opp.id);R0._st0=rivStage(R0);const res=M.us>M.them?'w':M.us<M.them?'l':'d';R0.lastRes=res;if(res!=='d')R0.hold=res==='w'?'u':'o';if(res==='w'&&!(S.rivCards||{})[M.opp.id]){S.rivCards={...(S.rivCards||{}),[M.opp.id]:true};setTimeout(()=>toast(`🃏 Carte du capitaine ${M.cap.name} gagnée !`),1200)}if(!M.fast)S.rivPost={id:M.opp.id,res};R0.m++;if(M.us>M.them)R0.w++;else if(M.us<M.them)R0.l++;else R0.d++;R0.heat=Math.min(100,R0.heat+8);if(!M.fast)toast(`⚔️ ${M.cap.name} : « ${M.us>M.them?'La prochaine fois, ce sera différent !':M.us<M.them?'Je te l’avais dit !':'On se reverra…'} »`)}
-  matchBadges(M,cnt); checkCards(false); presAfterMatch(M); moralAfterMatch(M,cnt,motm); storyAfterMatch(M,cnt);
+  matchBadges(M,cnt); checkCards(false); presAfterMatch(M); moralAfterMatch(M,cnt,motm); storyAfterMatch(M,cnt); try{carAfterMatch(M,cnt,motm,heroRes)}catch(e){console.warn(e)}
   {const d=M.us-M.them;if(d>0&&(!S.bigWin||d>S.bigWin.us-S.bigWin.them))S.bigWin={us:M.us,them:M.them,opp:M.opp.name,s:S.season};S.bestStreak=Math.max(S.bestStreak||0,S.unbeaten||0)} try{progPush(M.cup?'C':'J'+(S.round+1))}catch(e){}
   if(M.special) specialAdvance(M,cupWin); else if(M.cup) cupAdvance(cupWin); else { S.round++; S.trained=false; S.trainMsg=null; checkSeasonEnd(); }
   if(!M.cup) natCheckInvite();

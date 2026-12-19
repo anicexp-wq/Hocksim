@@ -50,7 +50,7 @@ function injAfterMatch(M){if(catOf()==='U8')return;
     const risk=.01+(p.energy<30?.05:p.energy<45?.02:0)+(m>=40?.01:0);if(R()<risk){p.inj=rint(1,3);p.injT=pick(INJ);p.injNew=true;out.push(p)}});
   out.forEach(p=>toast(`🩹 ${first(p)} : ${p.injT}, absent ${p.inj} match${p.inj>1?'s':''}.`));if(out.length)setTimeout(()=>tip('inj'),2500);
 }
-function healthySquad(){if(S.natBak&&ui.natGo){if(S.lineup.some(id=>!id||!byId(id)))S.lineup=autoLineup(S.squad);ensurePC();return}const h=S.players.filter(p=>!injOf(p));S.squad=S.squad.filter(id=>!injOf(byId(id)));
+function healthySquad(){if((S.natBak&&ui.natGo)||(S.carBak&&ui.carGo)){if(S.lineup.some(id=>!id||!byId(id)))S.lineup=autoLineup(S.squad);ensurePC();return}const h=S.players.filter(p=>!injOf(p));S.squad=S.squad.filter(id=>!injOf(byId(id)));
   if(S.squad.length<Math.min(SQUAD_MAX,h.length)){const add=h.filter(p=>!S.squad.includes(p.id)).sort((a,b)=>a.mins-b.mins);while(S.squad.length<Math.min(SQUAD_MAX,h.length)&&add.length)S.squad.push(add.shift().id)}
   if(!S.squad.some(id=>byId(id).pos==='G')){const g=h.find(p=>p.pos==='G');if(g)S.squad.unshift(g.id)}
   if(S.lineup.some(id=>!id||injOf(byId(id))||!S.squad.includes(id)))S.lineup=autoLineup(S.squad);ensurePC()}
@@ -114,6 +114,7 @@ function bossCreate(){const mine=S.teams.filter(t=>t.div===S.div&&t.id!==0),mx=k
 function specialAdvance(M,win){MATCH_MIN=isU8()?30:50;HALF=isU8()?15:25;
   if(M.special==='daily'){dailyEnd(M);return}
   if(M.special==='nat'){natEndMain(M,win);return}
+  if(M.special==='cartrial'){carTrialEnd(M,win);return}
   if(M.special==='dream'){dreamTeamEnd(win);return}
   if(M.special==='coop'){coopEnd(M);toast(win?'🤝 Victoire des frères !':'🤝 Beau match ensemble !');return}
   if(M.special==='tour'){const t=tourState(),x=TOUR[t.cur];ui.tourGo=false;t.last=S.round;if(win){t.stick[x[0]]=1;t.cur++;toast(`📒 Autocollant ${x[2]} ${x[1]} ajouté au carnet de voyage !`);if(t.cur>=TOUR.length)unlock('voyage')}else toast(`✈️ Pas d’autocollant cette fois… retente l’étape ${x[1]} dans 2 journées !`);return}

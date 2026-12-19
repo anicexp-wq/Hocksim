@@ -195,7 +195,7 @@ function simDivSeason(d){
 }
 function checkSeasonEnd(){
   if(S.seasonDone||S.round<S.fixtures.length) return;
-  S.seasonDone=true; S.celebrate=true; S.palmares=S.palmares||[];
+  S.seasonDone=true; S.celebrate=true; S.palmares=S.palmares||[]; try{carSeasonEnd()}catch(e){}
   const tb=table(), rank=tb.findIndex(x=>x.id===0)+1, me=tb.find(x=>x.id===0), d=S.div, n=tb.length;
   if((d===0&&rank<=2)||(S.cup&&S.cup.won&&d<=1)){S.euroNext=S.season+1;setTimeout(()=>toast('🇪🇺 Qualifiés pour la Coupe d’Europe juniors la saison prochaine !'),2500)}
   if(rank<=3)bossCreate();

@@ -1141,3 +1141,17 @@ button,.btn,.tok,.fsbt{touch-action:manipulation}
 .pilintro .bigbtn,.fstuto .bigbtn{position:sticky;bottom:0;box-shadow:0 -8px 14px var(--surface,#fff)}
 .pilintro .pix{position:sticky;top:0;float:right;margin:-6px -8px 0 0;width:36px;height:36px;border-radius:50%;border:0;background:#e8eef7;font-size:18px;z-index:1}
 @media (orientation:landscape) and (max-height:520px){.pilintro>div{max-width:min(760px,96vw)}.pilintro ul{columns:2;column-gap:18px}.pilintro li{break-inside:avoid}}
+.carmini{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:10px 14px;border-radius:16px;border:2px solid var(--edge);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.carmini>span{font-size:28px}.carmini>div{flex:1}.carmini em{font-style:normal;background:#F0456F;color:#fff;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:800}
+.carbar{height:9px;border-radius:6px;background:var(--surface2,#e6ebf2);overflow:hidden;margin:4px 0}.carbar i{display:block;height:100%;background:linear-gradient(90deg,#FFC928,#FF8C00);border-radius:6px}
+.car h3{margin:16px 0 6px;font-size:17px}.carhead{display:flex;gap:12px;align-items:center}.carface{width:84px;height:84px;flex:none;border-radius:50%;overflow:hidden;background:var(--surface2,#eef2f7);display:grid;place-items:center}.carface svg{width:100%;height:100%}.carface.sm{width:58px;height:58px}
+.carrank{font-size:18px;font-weight:800;margin:2px 0}.carladder{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.carl{flex:0 0 auto;width:86px;text-align:center;padding:6px 4px;border-radius:12px;background:var(--surface2,#eef2f7);opacity:.45}
+.carl.on{opacity:1}.carl.cur{outline:3px solid #FFC928}.carl i{display:block;font-style:normal;font-size:24px}.carl span{display:block;font-size:11.5px;font-weight:700;line-height:1.15}.carl small{color:var(--muted)}
+.caro{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:var(--surface2,#eef2f7);margin:4px 0}.caro.ok{background:#d9f5e6}
+.carriv{display:flex;gap:10px;align-items:center}.cart{width:100%;border-collapse:collapse;font-size:14px}.cart td,.cart th{padding:4px;text-align:center;border-bottom:1px solid var(--edge)}
+.bd .bdt{font:900 19px "Baloo 2",sans-serif;margin:0 0 8px}.bdgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:520px){.bdgrid{grid-template-columns:1fr}}
+.bdp{display:flex;gap:8px;align-items:flex-start;background:var(--surface2,#f3f6fa);border:3px solid #1d1d24;border-radius:14px;padding:8px;opacity:0;animation:sin .45s ease forwards;box-shadow:3px 3px 0 #1d1d24}
+.bdp.me{background:#fff6d6}.bdface{width:64px;height:64px;flex:none;border-radius:12px;overflow:hidden;background:#fff;display:grid;place-items:center;border:2px solid #1d1d24}.bdface svg{width:100%;height:100%}.bdface.em{font-size:38px}
+.bdb{flex:1;min-width:0}.bdb small{display:block;color:var(--muted);font-size:11px;margin-top:-2px}.bdb p{margin:4px 0 0;font-size:14px;line-height:1.3}
+@media (prefers-reduced-motion:reduce){.bdp{animation:none;opacity:1}}

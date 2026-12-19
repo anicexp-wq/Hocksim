@@ -34,6 +34,7 @@ function flashBad(){
 
 /* ---------- badges ---------- */
 const BADGES=[
+ ['capitaine','©️','Capitaine','Accepter le brassard dans ta carrière'],['fidele','❤️','Fidèle au club','Refuser un grand club pour rester chez toi'],['essai','🔍','Repéré !','Réussir un match d’essai dans un grand club'],
  ['first_win','🥇','Première victoire','Gagner un match'],
  ['first_goal','⚽','Premier but','Marquer un but'],
  ['hat','🎩','Coup du chapeau','Un joueur marque 3 buts dans un match'],
@@ -111,6 +112,7 @@ function newCup(){const others=shuffle(S.teams.filter(t=>t.id!==0&&!t.special).m
 function cupOpp(){const r=S.cup.rounds[S.cup.stage],i=r.indexOf(0);return r[i%2?i-1:i+1]}
 function nextMatch(){
   if(ui.natGo&&S.natBak)return {cup:true,special:'nat',opp:ui.natOpp,home:true};
+  if(ui.carGo&&S.carBak)return {cup:true,special:'cartrial',opp:ui.carOpp,home:true};
   if(ui.dailyGo)return {cup:true,special:'daily',opp:ui.dailyOpp,home:true};
   if(ui.bossGo&&S.boss&&S.boss.season===S.season&&!S.boss.done)return {cup:true,special:'boss',opp:S.boss.id,home:false};
   if(ui.dreamGo&&S.dreamBak)return {cup:true,special:'dream',opp:ui.dreamOpp,home:true};
