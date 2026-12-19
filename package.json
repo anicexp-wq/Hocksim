@@ -1,0 +1,12 @@
+{
+  "name": "hockey-junior",
+  "private": true,
+  "description": "Hockey Manager Junior — jeu de hockey sur gazon pour enfants",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}

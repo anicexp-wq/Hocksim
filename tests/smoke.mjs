@@ -1,0 +1,36 @@
+// Tests automatiques du jeu (Playwright). Usage : node tests/smoke.mjs [fichier.html]
+import { createRequire } from 'module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+import path from 'path';
+const FILE='file://'+path.resolve(process.argv[2]||'dist/hockey-manager.html');
+const browser=await chromium.launch();let fails=0;
+const ok=(c,m)=>{console.log((c?'✔ ':'✘ ')+m);if(!c)fails++};
+async function page(w,h){const pg=await browser.newPage({viewport:{width:w,height:h}});pg.errs=[];pg.on('pageerror',e=>pg.errs.push(String(e.stack||e).slice(0,300)));
+  await pg.goto(FILE);await pg.click('#startBtn');await pg.waitForTimeout(400);
+  await pg.evaluate(()=>{closeModal();G3.pref=false;S.storyOff=true;S.tipsOff=true;S.gp99=1;ui._rivPre=true;ui._dream=true});return pg}
+/* 1. un match démarre et tourne sans erreur */
+{const pg=await page(390,844);await pg.evaluate(()=>{S.pilot=true;startMatch();closeModal()});await pg.waitForTimeout(4000);
+  const r=await pg.evaluate(()=>[!!ui.match,ui.match.running,ui.match.min]);ok(r[0]&&r[1],'match en direct démarre (minute '+r[2]+')');ok(pg.errs.length===0,'aucune erreur pendant le match '+(pg.errs[0]||''));
+  /* caméra : balle visible et pas de tremblements */
+  await pg.evaluate(()=>{window._rec=[];(function f(){const I=L3.inv,M=ui.match;if(I&&M&&M.eng&&pilOn(M)&&!M.pcx){const B=M.eng.ball,ex=B.x-I.C[0],ey=-I.C[1],ez=B.y-I.C[2],cx=ex*I.c1-ez*I.s1,cz=ex*I.s1+ez*I.c1,y=ey*I.c2+cz*I.s2,z=cz*I.c2-ey*I.s2,sx=I.W/2+cx*I.f/z,sy=I.H/2-y*I.f/z;window._rec.push([performance.now(),I.C[0],I.C[2],z>.4&&sx>0&&sx<I.W&&sy>0&&sy<I.H?1:0])}requestAnimationFrame(f)})()});
+  await pg.waitForTimeout(12000);
+  const st=await pg.evaluate(()=>{const R=window._rec;if(R.length<20)return null;let vis=0,rev=0;const T=(R[R.length-1][0]-R[0][0])/1000;let prev=[0,0];for(let i=1;i<R.length;i++){vis+=R[i][3];for(const k of [1,2]){const v=(R[i][k]-R[i-1][k])/Math.max(.001,(R[i][0]-R[i-1][0])/1000);if(Math.abs(v)>.6){const s=Math.sign(v);if(prev[k-1]&&s!==prev[k-1])rev++;prev[k-1]=s}}}return {vis:vis/(R.length-1),revMin:rev/T*60}});
+  if(st){ok(st.vis>.85,`caméra : balle visible ${(st.vis*100).toFixed(0)} % du temps`);ok(st.revMin<150,`caméra stable : ${st.revMin.toFixed(0)} changements de sens / min`)}
+  await pg.close()}
+/* 2. réglages : chaque bouton s'allume quand on le choisit */
+{const pg=await page(390,844);await pg.evaluate(()=>openSettings());const acts=await pg.evaluate(()=>[...document.querySelectorAll('#modal [data-act][data-v]')].map(b=>[b.dataset.act,b.dataset.v]));let bad=[];
+  for(const [a,v] of acts){if(a==='setgyro')continue;const sel=`#modal [data-act="${a}"][data-v="${v}"]`;await pg.evaluate(s=>document.querySelector(s).scrollIntoView({block:'center'}),sel);await pg.click(sel);await pg.waitForTimeout(80);
+    const p=await pg.evaluate(s=>{const e=document.querySelector(s);return e&&e.getAttribute('aria-pressed')},sel);if(p!=='true')bad.push(a+'='+v)}
+  ok(bad.length===0,`réglages : ${acts.length} boutons ${bad.length?'— KO : '+bad.join(', '):'OK'}`);ok(pg.errs.length===0,'réglages sans erreur');await pg.close()}
+/* 3. paysage + manette + corner court joué */
+{const pg=await page(844,390);await pg.evaluate(()=>{S.pilot=true;startMatch();closeModal();fsEnter(false)});await pg.waitForTimeout(1500);
+  await pg.evaluate(()=>{const M=ui.match;M.q=[];M.engOn=true;M.running=true;pcxStart(M,'att')});await pg.waitForTimeout(500);
+  ok(await pg.evaluate(()=>document.querySelectorAll('#pcxui [data-pk]').length===4),'corner : 4 combinaisons proposées');
+  await pg.click('#pcxui [data-pk="frappe"]');let ph=null;for(let k=0;k<60&&ph!=='aim';k++){await pg.waitForTimeout(100);ph=await pg.evaluate(()=>ui.match.pcx&&ui.match.pcx.ph)}
+  ok(ph==='aim','corner : phase de visée atteinte');const box=await pg.locator('#pcxui .pcxgoal').boundingBox();if(box){await pg.mouse.move(box.x+box.width*.8,box.y+box.height/2);await pg.mouse.down();await pg.waitForTimeout(500);await pg.mouse.up()}
+  await pg.waitForTimeout(200);ok(await pg.evaluate(()=>!ui.match.pcx&&!!ui.match.eng.ball.fl&&ui.match.eng.ball.fl.kind==='shot'),'corner : le tir part');ok(pg.errs.length===0,'paysage sans erreur '+(pg.errs[0]||''));await pg.close()}
+/* 4. un match simulé jusqu'au bout */
+{const pg=await page(390,844);await pg.evaluate(()=>{startMatch();closeModal()});await pg.waitForTimeout(1500);await pg.evaluate(()=>{closeModal();finishFast()});await pg.waitForTimeout(1500);
+  ok(await pg.evaluate(()=>!!(ui.match&&ui.match.done)),'match simulé terminé');ok(pg.errs.length===0,'simulation sans erreur '+(pg.errs[0]||''));await pg.close()}
+await browser.close();
+console.log(fails?`\n${fails} test(s) en échec`:'\nTous les tests passent ✔');process.exit(fails?1:0);

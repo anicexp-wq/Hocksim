@@ -13,8 +13,22 @@
 Une fois ouverte une première fois, l'appli fonctionne hors ligne.
 
 ## Mettre à jour
-Remplace `index.html`, puis change `VERSION` dans `sw.js` (ex. `hmj-v6`).
-La nouvelle version s'affiche à la réouverture suivante de l'appli.
+Le jeu est construit à partir des sources du dossier `src/` (voir plus bas) : `node build.mjs` régénère `index.html`
+et met à jour la version du cache dans `sw.js`. La nouvelle version s'affiche à la réouverture suivante de l'appli.
+
+## Organisation du code
+| Dossier / fichier | Rôle |
+|---|---|
+| `src/index.template.html` | page HTML (structure, emplacements du style et du code) |
+| `src/css/styles.css` | tout le style |
+| `src/js/NN-nom.js` | le code, découpé en modules thématiques, **assemblés dans l'ordre des numéros** (moteur de match, mode pilote, manette, 3D, caméra, règles…) |
+| `src/vendor/three.min.js` | moteur 3D (three.js r160), chargé seulement quand la vue 3D réelle est utilisée |
+| `src/pwa/` | morceaux propres à l'appli installée (manifeste, bouton Installer, hors ligne) |
+| `build.mjs` | assemble tout : `index.html` (appli) et `dist/hockey-manager.html` (version un seul fichier) |
+| `tests/smoke.mjs` | tests automatiques : match en direct, caméra (balle visible, pas de tremblements), réglages, corner court, simulation |
+
+Commandes : `npm install` une fois, puis `npm test` (construit et teste). Les tests tournent aussi automatiquement sur GitHub à chaque envoi (onglet **Actions**).
+`index.html` à la racine est le fichier publié par GitHub Pages : ne le modifie pas à la main, modifie `src/` puis lance `node build.mjs`.
 
 ## Sauvegarde
 La partie est enregistrée sur l'appareil (dans le navigateur de l'appli).
