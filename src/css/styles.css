@@ -1155,3 +1155,19 @@ button,.btn,.tok,.fsbt{touch-action:manipulation}
 .bdp.me{background:#fff6d6}.bdface{width:64px;height:64px;flex:none;border-radius:12px;overflow:hidden;background:#fff;display:grid;place-items:center;border:2px solid #1d1d24}.bdface svg{width:100%;height:100%}.bdface.em{font-size:38px}
 .bdb{flex:1;min-width:0}.bdb small{display:block;color:var(--muted);font-size:11px;margin-top:-2px}.bdb p{margin:4px 0 0;font-size:14px;line-height:1.3}
 @media (prefers-reduced-motion:reduce){.bdp{animation:none;opacity:1}}
+.tradebox{margin:10px 0;padding:10px 12px;border-radius:14px;background:var(--surface2,#eef2f7);border:2px dashed var(--edge)}.tradebox>small{display:block;color:var(--muted);margin:2px 0 6px}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--edge)}.trow .tdbl{font-size:13px}.trow .tdbl b{font-size:16px;color:var(--a)}
+.trow .btn{border-left:6px solid var(--a);border-right:6px solid var(--b)}
+.ccl.myth{border:3px solid transparent;background:linear-gradient(var(--surface2),var(--surface2)) padding-box,conic-gradient(from var(--ang,0deg),#ff3dbb,#ffd200,#3df5a8,#3db8ff,#b23dff,#ff3dbb) border-box;animation:mythSpin 3s linear infinite;position:relative}
+.ccl.myth:not(.lock)::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;animation:holo 2.6s ease-in-out infinite;pointer-events:none;mix-blend-mode:overlay}
+.ccl.myth .cc-r{background:linear-gradient(90deg,#ff3dbb,#3db8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}@keyframes mythSpin{to{--ang:360deg}}@keyframes holo{0%{background-position:150% 0}100%{background-position:-100% 0}}
+.tradeone{display:flex;justify-content:center;margin:12px 0}.tradeone .pkc{width:150px;height:200px}
+@media (prefers-reduced-motion:reduce){.ccl.myth,.ccl.myth::after{animation:none}}
+.fsbt.fshide{display:none!important}
+.fsbt.fshint{animation:fsHint .7s ease-in-out infinite alternate;box-shadow:0 4px 0 #000,0 0 0 4px #fff,0 0 22px 6px #FFC928}
+@keyframes fsHint{from{transform:scale(1)}to{transform:scale(1.09)}}
+.fstop{flex-wrap:nowrap}.fspop{position:absolute;top:44px;left:44px;display:flex;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(8,20,40,.92);border:2px solid rgba(255,255,255,.35);z-index:5}
+.fspop[hidden]{display:none}.fspi{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;font:700 10px "Baloo 2",sans-serif}
+.fsbench{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:30px;max-width:40vw;background:rgba(8,20,40,.85);color:#fff;border:2px solid #FFC928;border-radius:14px;padding:10px 14px;font:800 14px "Baloo 2",sans-serif;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.fsbt.fshint{animation:none}}

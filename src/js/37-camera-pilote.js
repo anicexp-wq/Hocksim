@@ -12,7 +12,7 @@ function camIn(q,W,H,sf){if(!q)return false;const x=q[0]/W,y=q[1]/H;if(x<sf.l||x
 function camFit(pts,fx,fz,lo,hi,W,H,por,fs,sd){const sf=camSafe(W,H,por,fs);const ok=v=>{const P=camProj(camGeo(fx,fz,v,por,fs,sd),W,H);return pts.every(p=>camIn(P(p[0],p[1]),W,H,sf))};
   if(ok(lo))return lo;if(!ok(hi))return null;let a=lo,b=hi;for(let i=0;i<9;i++){const m=(a+b)/2;if(ok(m))b=m;else a=m}return b}
 function camCenter(pts,por){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])});return [(x0+x1)/2,(z0+z1)/2]}
-const CAMZ={por:[[14,20],[16,26],[22,34]],land:[[18,30],[22,42],[32,58]],side:[[20,30],[24,40],[32,54]]};
+const CAMZ={por:[[14,20],[16,26],[22,34]],land:[[18,30],[22,42],[32,58]],side:[[17,26],[20,32],[28,46]]};
 function pilCam(M,por,dt){const E=M.eng;if(!E)return null;const r=L3.hr;if(!r)return null;const W=Math.max(60,r.width),H=Math.max(60,r.height),fs=typeof FS!=='undefined'&&FS.on,zl=S.fsZoom??1,sd=!por&&(S.lsView||'side')==='side',[lo,hi]=CAMZ[por?'por':sd?'side':'land'][zl];
   const hi_=pilHi(M),B=E.ball,Hh=hi_>=0?E.u[hi_]:null,own=B.own,us=own&&own.s==='u',them=own&&own.s==='o',heroHas=us&&own.i===hi_;
   const must=[[B.x,B.y]],opt=[],now=performance.now();

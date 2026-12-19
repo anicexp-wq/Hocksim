@@ -34,7 +34,7 @@ function flashBad(){
 
 /* ---------- badges ---------- */
 const BADGES=[
- ['capitaine','©️','Capitaine','Accepter le brassard dans ta carrière'],['fidele','❤️','Fidèle au club','Refuser un grand club pour rester chez toi'],['essai','🔍','Repéré !','Réussir un match d’essai dans un grand club'],
+ ['mythe','✨','Collection mythique','Obtenir les 8 super cartes mythiques'],['capitaine','©️','Capitaine','Accepter le brassard dans ta carrière'],['fidele','❤️','Fidèle au club','Refuser un grand club pour rester chez toi'],['essai','🔍','Repéré !','Réussir un match d’essai dans un grand club'],
  ['first_win','🥇','Première victoire','Gagner un match'],
  ['first_goal','⚽','Premier but','Marquer un but'],
  ['hat','🎩','Coup du chapeau','Un joueur marque 3 buts dans un match'],

@@ -232,6 +232,8 @@ document.addEventListener('click',e=>{
   else if(a==='sectog'){S[v]=!S[v];if(v==='evHal'&&S[v])S.evNoel=false;if(v==='evNoel'&&S[v])S.evHal=false;save();openSecrets()}
   else if(a==='packopen'){openPack()}
   else if(a==='packtrade'){packTrade()}
+  else if(a==='cardtrade'){cardTrade(v)}
+  else if(a==='carddone'){closeModal();render()}
   else if(a==='encyfx'){encyFX(v)}
   else if(a==='boss'){ui.bossGo=true;closeModal();ui.tab='club';startMatch()}
   else if(a==='soin'){openSoin(b.dataset.id)}

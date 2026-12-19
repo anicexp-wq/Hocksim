@@ -40,5 +40,8 @@ async function page(w,h){const pg=await browser.newPage({viewport:{width:w,heigh
   await pg.evaluate(()=>{S.car.rank=3;openCarScene('offer'+S.season)});await pg.waitForTimeout(300);await pg.click('[data-act=carch][data-v$="|essai"]');await pg.waitForTimeout(1200);
   ok(await pg.evaluate(()=>ui.match&&ui.match.special==='cartrial'),'carrière : match d’essai lancé');await pg.evaluate(()=>{closeModal();finishFast()});await pg.waitForTimeout(1200);
   ok(await pg.evaluate(()=>!S.carBak&&!S.players.some(p=>String(p.id).startsWith('carg_'))&&S.teams[0].name!==team(S.car.trialClub).name),'carrière : équipe restaurée après l’essai');ok(pg.errs.length===0,'carrière sans erreur '+(pg.errs[0]||''));await pg.close()}
+/* 6. cartes : échange 3 doubles → 1 carte plus rare (mythique depuis les légendaires) */
+{const pg=await page(390,844);await pg.evaluate(()=>{S.coll={c1:4,L1:4};cardTrade('l')});const r=await pg.evaluate(()=>[S.coll.L1,Object.keys(S.coll).some(k=>/^M/.test(k)),!!document.querySelector('#tc')]);
+  ok(r[0]===1&&r[1]&&r[2],'cartes : 3 légendaires doubles → 1 mythique');await pg.evaluate(()=>{closeModal();cardTrade('c')});ok(await pg.evaluate(()=>S.coll.c1===1),'cartes : 3 communes doubles → 1 rare');ok(pg.errs.length===0,'cartes sans erreur '+(pg.errs[0]||''));await pg.close()}
 await browser.close();
 console.log(fails?`\n${fails} test(s) en échec`:'\nTous les tests passent ✔');process.exit(fails?1:0);

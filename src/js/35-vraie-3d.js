@@ -38,6 +38,7 @@ function g3Init(){
   G3.toon=new T.MeshToonMaterial({vertexColors:true,gradientMap:gm});
   G3.outM=new T.MeshBasicMaterial({color:0x14141c,side:T.BackSide});
   G3.outM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n transformed+=normalize(objectNormal)*0.022;')};
+  G3.outHero=new T.MeshBasicMaterial({color:0xFFC928,side:T.BackSide});G3.outHero.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n transformed+=normalize(objectNormal)*0.045;')};
   g3World();return true}
 function g3Turf(){return turfCol()}
 /* ---------- décor : terrain, buts, tribunes, club-house, projecteurs, arbres ---------- */
@@ -322,7 +323,7 @@ function g3Draw(v){const T=THREE,t=v.t,dt=Math.min(.05,v.dt||.016);
     const K=(f.k||1)*F.hs;F.hold.position.set(f.X,0,-f.Z);F.hold.rotation.set(0,F.yaw,0);F.hold.scale.setScalar(K);
     let look=null;if(v.ball){const bx=v.ball[0]-f.X,bz=-(v.ball[2])+f.Z,ba=Math.atan2(bx,bz);look=((ba-F.yaw+Math.PI*3)%(Math.PI*2))-Math.PI}
     g3Pose(F,{spd:sp,gk:f.gk,act:f.act||{swing:-1,push:-1},cel:f.cel,celE:f.celE||0,dive:f.dive,tired:f.tired,near:f.near,look},t,dt);
-    g3Ring(F,f.ring);g3Aura(F,f.auraCol,f.aura,t);
+    {const om=f.star&&f.mine?G3.outHero:G3.outM;if(F.out.material!==om)F.out.material=om}g3Ring(F,f.ring);if(f.star&&f.mine)F.ring.scale.setScalar(1.55+.15*Math.sin(t/140));g3Aura(F,f.auraCol,f.aura,t);
     if(ns<48){const ss=K*(f.cel?.9:1.05);m4.compose(G3V(f.X,.012,-f.Z),q0,G3V(ss,1,ss*.8));sh.setMatrixAt(ns++,m4)}});
   Object.keys(G3.figs).forEach(k=>{if(!seen[k])G3.figs[k].hold.visible=false});
   /* balle */
