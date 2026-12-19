@@ -7,7 +7,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* deux parties séparées : U12 et U10 */
 const SLOTS={u12:{cat:'U12',key:'hockey-manager-junior-u12-v1'},u10:{cat:'U10',key:'hockey-manager-junior-u10-v1'},u8:{cat:'U8',key:'hockey-manager-junior-u8-v1'}};
-const APP_V='v103';
+const APP_V='v104';
 let SLOT=(()=>{try{return localStorage.getItem('hmj-slot')||'u12'}catch(e){return 'u12'}})();
 const keyOf=()=>SLOTS[SLOT].key;
 function save(){try{localStorage.setItem(keyOf(),JSON.stringify(S))}catch(e){}}
@@ -220,8 +220,19 @@ function render(){
   $('#clubSub').textContent=(S.round>=S.fixtures.length?`${catOf()} · ${LEAGUE[S.div]} · saison ${S.season} finie`:`${catOf()} · ${LEAGUE[S.div]} · J${S.round+1}/14`);
   const tabs=[['club','Club','🏠','Club'],['equipe','Équipe','📋','Équipe'],['joueurs','Joueurs','⭐','Joueurs'],['train','Entraînement','🎯','Entraîn.'],['classement','Classement','🏆','Classement']];
   $('#nav').innerHTML=(ui.match&&!ui.match.done)||ui.tab==='duo'?'':tabs.map(([k,l,ic,sh])=>`<button data-act="tab" data-v="${k}" aria-current="${ui.tab===k}"><span class="ic">${ic}</span><span class="lf">${l}</span><span class="ls">${sh}</span></button>`).join('');
-  ({club:renderClub,equipe:renderTeam,train:renderTrain,classement:renderTable,joueurs:renderPlayers,match:renderMatch,duo:renderDuo})[ui.tab]();
+  try{({club:renderClub,equipe:renderTeam,train:renderTrain,classement:renderTable,joueurs:renderPlayers,match:renderMatch,duo:renderDuo})[ui.tab]()}catch(e){pageOops(e)}
 }
+/* filet de sécurité : si une page plante, on l'explique et on propose de réparer au lieu d'un écran vide */
+function pageOops(e){const msg=String(e&&e.message||e).slice(0,160),st=String(e&&e.stack||'').split('\n').slice(0,3).join(' | ').slice(0,300);try{localStorage.setItem('hmj-err',JSON.stringify({v:typeof APP_V!=='undefined'?APP_V:'?',tab:ui.tab,msg,st,t:Date.now()}))}catch(_){}console.error(e);
+  $('#app').innerHTML=`<div class="panel" style="text-align:center"><h2>😕 Oups, cette page a un souci</h2><p class="hint">Ta partie n’est pas perdue. Appuie sur « Réparer » : le jeu remet en ordre ce qui coince.</p>
+   <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn go" id="oopsFix">🔧 Réparer</button><button class="btn" id="oopsTab">⚽ Aller aux matchs</button></div>
+   <p class="hint" style="margin-top:14px;font-size:11px;word-break:break-word">Message pour les parents (${typeof APP_V!=='undefined'?APP_V:''}, page ${esc(ui.tab)}) : ${esc(msg)}</p></div>`;
+  const fx=$('#oopsFix');if(fx)fx.onclick=()=>{pageRepair();ui.tab='club';render()};const tb=$('#oopsTab');if(tb)tb.onclick=()=>{ui.tab='classement';render()}}
+function pageRepair(){try{closeModal()}catch(e){}ui.match=null;
+  try{if(S.carBak)carRestore()}catch(e){S.carBak=null}try{if(S.natBak)natRestore()}catch(e){S.natBak=null}try{if(S.dreamBak)dreamTeamEnd(false)}catch(e){S.dreamBak=null}
+  try{if(S.car&&(!Array.isArray(S.car.q)||typeof S.car.done!=='object'))delete S.car}catch(e){delete S.car}
+  try{S.players=S.players.filter(p=>p&&p.id&&!/^(natg_|carg_|dream_)/.test(String(p.id)));S.squad=(S.squad||[]).filter(id=>byId(id));if(S.squad.length<NB)S.squad=S.players.map(p=>p.id).slice(0,SQUAD_MAX);S.lineup=autoLineup(S.squad);ensurePC()}catch(e){}
+  try{save()}catch(e){}toast('🔧 Réparé !')}
 
 function renderSetup(){
   const g0=CLUBS.find(c=>c[0]==='Grez HC'); let club=g0[0], color=g0[1];

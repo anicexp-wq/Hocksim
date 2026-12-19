@@ -18,7 +18,7 @@ const FEAT=[
  {k:'tactic',h:'train',ic:'📋',n:'Tableau tactique',d:'Dessine ta combinaison à jouer en match.',at:4,act:'tactic'},
  {k:'reel',h:'train',at:3,html:()=>realHTML()},
  {k:'herocard',h:'joueur',at:0,html:()=>S.heroMode?heroCard():''},
- {k:'carriere',h:'joueur',ic:'📖',n:'Ma carrière',d:'Ton rang, tes objectifs, ton rival et ton histoire.',at:0,act:'carriere',show:()=>carOn(),badge:()=>S.car&&S.car.q.length?'nouveau':''},
+ {k:'carriere',h:'joueur',ic:'📖',n:'Ma carrière',d:'Ton rang, tes objectifs, ton rival et ton histoire.',at:0,act:'carriere',show:()=>carOn(),badge:()=>S.car&&Array.isArray(S.car.q)&&S.car.q.length?'nouveau':''},
  {k:'skills',h:'joueur',ic:'🌳',n:'Compétences',d:'Dribbleur, buteur, mur ou meneur ?',at:0,act:'skills',show:()=>S.heroMode&&heroP(),badge:()=>skAvail()?skAvail()+' pt à placer':''},
  {k:'look',h:'joueur',ic:'🎨',n:'Look et coup spécial',d:'Coiffure, crosse, célébration, cri de but…',at:0,act:'lookopen',show:()=>S.heroMode&&heroP()},
  {k:'talents',h:'joueur',ic:'🌳',n:'Talents',d:'Buteur, meneur ou roc : choisis ton style.',at:4,act:'talents',show:()=>S.heroMode&&heroP(),badge:()=>talPts()?talPts()+' point'+(talPts()>1?'s':''):''},

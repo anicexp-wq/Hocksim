@@ -32,8 +32,8 @@ function renderClub(){
     <p style="font-size:22px;margin:0"><b>${esc(S.last.txt)}</b></p>
     ${S.last.scorers?`<p class="hint">Buts : ${esc(S.last.scorers)}</p>`:''}
     ${S.last.motm?`<p class="hint">⭐ Joueur du match : ${esc(S.last.motm)}</p>`:''}${(S.gazettes||[]).length?'<button class="btn blue sm" data-act="gazgo">📰 Lire la Gazette</button>':''}</div>`:'';
-  $('#app').innerHTML=`<div class="grid"><div>${natBanner()}${clubTodo()}${heroMini()}${carMiniHTML()}${hero}${last}</div>
-    <div>${hubGridHTML()}<div class="panel"><h2>Classement ${LEAGUE[S.div]}</h2>${tableHTML(tb,true)}
+  const sf=f=>{try{return f()||''}catch(e){console.warn(e);return ''}};$('#app').innerHTML=`<div class="grid"><div>${sf(natBanner)}${sf(clubTodo)}${sf(heroMini)}${sf(carMiniHTML)}${hero}${last}</div>
+    <div>${sf(hubGridHTML)}<div class="panel"><h2>Classement ${LEAGUE[S.div]}</h2>${tableHTML(tb,true)}
     <p class="hint" style="margin-top:12px">${S.trained?'Entraînement de la semaine : fait ✔':'Pas encore d’entraînement cette semaine.'}</p></div></div></div>`;
   setTimeout(()=>{if(ui.tab!=='club'||ui.match)return;coachMaybe('club');if(!document.querySelector('.cmk'))unlockPopup()},S.cm&&S.cm.club?1100:350);
 }

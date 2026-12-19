@@ -1208,7 +1208,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* deux parties séparées : U12 et U10 */
 const SLOTS={u12:{cat:'U12',key:'hockey-manager-junior-u12-v1'},u10:{cat:'U10',key:'hockey-manager-junior-u10-v1'},u8:{cat:'U8',key:'hockey-manager-junior-u8-v1'}};
-const APP_V='v103';
+const APP_V='v104';
 let SLOT=(()=>{try{return localStorage.getItem('hmj-slot')||'u12'}catch(e){return 'u12'}})();
 const keyOf=()=>SLOTS[SLOT].key;
 function save(){try{localStorage.setItem(keyOf(),JSON.stringify(S))}catch(e){}}
@@ -1421,8 +1421,19 @@ function render(){
   $('#clubSub').textContent=(S.round>=S.fixtures.length?`${catOf()} · ${LEAGUE[S.div]} · saison ${S.season} finie`:`${catOf()} · ${LEAGUE[S.div]} · J${S.round+1}/14`);
   const tabs=[['club','Club','🏠','Club'],['equipe','Équipe','📋','Équipe'],['joueurs','Joueurs','⭐','Joueurs'],['train','Entraînement','🎯','Entraîn.'],['classement','Classement','🏆','Classement']];
   $('#nav').innerHTML=(ui.match&&!ui.match.done)||ui.tab==='duo'?'':tabs.map(([k,l,ic,sh])=>`<button data-act="tab" data-v="${k}" aria-current="${ui.tab===k}"><span class="ic">${ic}</span><span class="lf">${l}</span><span class="ls">${sh}</span></button>`).join('');
-  ({club:renderClub,equipe:renderTeam,train:renderTrain,classement:renderTable,joueurs:renderPlayers,match:renderMatch,duo:renderDuo})[ui.tab]();
+  try{({club:renderClub,equipe:renderTeam,train:renderTrain,classement:renderTable,joueurs:renderPlayers,match:renderMatch,duo:renderDuo})[ui.tab]()}catch(e){pageOops(e)}
 }
+/* filet de sécurité : si une page plante, on l'explique et on propose de réparer au lieu d'un écran vide */
+function pageOops(e){const msg=String(e&&e.message||e).slice(0,160),st=String(e&&e.stack||'').split('\n').slice(0,3).join(' | ').slice(0,300);try{localStorage.setItem('hmj-err',JSON.stringify({v:typeof APP_V!=='undefined'?APP_V:'?',tab:ui.tab,msg,st,t:Date.now()}))}catch(_){}console.error(e);
+  $('#app').innerHTML=`<div class="panel" style="text-align:center"><h2>😕 Oups, cette page a un souci</h2><p class="hint">Ta partie n’est pas perdue. Appuie sur « Réparer » : le jeu remet en ordre ce qui coince.</p>
+   <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn go" id="oopsFix">🔧 Réparer</button><button class="btn" id="oopsTab">⚽ Aller aux matchs</button></div>
+   <p class="hint" style="margin-top:14px;font-size:11px;word-break:break-word">Message pour les parents (${typeof APP_V!=='undefined'?APP_V:''}, page ${esc(ui.tab)}) : ${esc(msg)}</p></div>`;
+  const fx=$('#oopsFix');if(fx)fx.onclick=()=>{pageRepair();ui.tab='club';render()};const tb=$('#oopsTab');if(tb)tb.onclick=()=>{ui.tab='classement';render()}}
+function pageRepair(){try{closeModal()}catch(e){}ui.match=null;
+  try{if(S.carBak)carRestore()}catch(e){S.carBak=null}try{if(S.natBak)natRestore()}catch(e){S.natBak=null}try{if(S.dreamBak)dreamTeamEnd(false)}catch(e){S.dreamBak=null}
+  try{if(S.car&&(!Array.isArray(S.car.q)||typeof S.car.done!=='object'))delete S.car}catch(e){delete S.car}
+  try{S.players=S.players.filter(p=>p&&p.id&&!/^(natg_|carg_|dream_)/.test(String(p.id)));S.squad=(S.squad||[]).filter(id=>byId(id));if(S.squad.length<NB)S.squad=S.players.map(p=>p.id).slice(0,SQUAD_MAX);S.lineup=autoLineup(S.squad);ensurePC()}catch(e){}
+  try{save()}catch(e){}toast('🔧 Réparé !')}
 
 function renderSetup(){
   const g0=CLUBS.find(c=>c[0]==='Grez HC'); let club=g0[0], color=g0[1];
@@ -1476,8 +1487,8 @@ function renderClub(){
     <p style="font-size:22px;margin:0"><b>${esc(S.last.txt)}</b></p>
     ${S.last.scorers?`<p class="hint">Buts : ${esc(S.last.scorers)}</p>`:''}
     ${S.last.motm?`<p class="hint">⭐ Joueur du match : ${esc(S.last.motm)}</p>`:''}${(S.gazettes||[]).length?'<button class="btn blue sm" data-act="gazgo">📰 Lire la Gazette</button>':''}</div>`:'';
-  $('#app').innerHTML=`<div class="grid"><div>${natBanner()}${clubTodo()}${heroMini()}${carMiniHTML()}${hero}${last}</div>
-    <div>${hubGridHTML()}<div class="panel"><h2>Classement ${LEAGUE[S.div]}</h2>${tableHTML(tb,true)}
+  const sf=f=>{try{return f()||''}catch(e){console.warn(e);return ''}};$('#app').innerHTML=`<div class="grid"><div>${sf(natBanner)}${sf(clubTodo)}${sf(heroMini)}${sf(carMiniHTML)}${hero}${last}</div>
+    <div>${sf(hubGridHTML)}<div class="panel"><h2>Classement ${LEAGUE[S.div]}</h2>${tableHTML(tb,true)}
     <p class="hint" style="margin-top:12px">${S.trained?'Entraînement de la semaine : fait ✔':'Pas encore d’entraînement cette semaine.'}</p></div></div></div>`;
   setTimeout(()=>{if(ui.tab!=='club'||ui.match)return;coachMaybe('club');if(!document.querySelector('.cmk'))unlockPopup()},S.cm&&S.cm.club?1100:350);
 }
@@ -7280,7 +7291,7 @@ const FEAT=[
  {k:'tactic',h:'train',ic:'📋',n:'Tableau tactique',d:'Dessine ta combinaison à jouer en match.',at:4,act:'tactic'},
  {k:'reel',h:'train',at:3,html:()=>realHTML()},
  {k:'herocard',h:'joueur',at:0,html:()=>S.heroMode?heroCard():''},
- {k:'carriere',h:'joueur',ic:'📖',n:'Ma carrière',d:'Ton rang, tes objectifs, ton rival et ton histoire.',at:0,act:'carriere',show:()=>carOn(),badge:()=>S.car&&S.car.q.length?'nouveau':''},
+ {k:'carriere',h:'joueur',ic:'📖',n:'Ma carrière',d:'Ton rang, tes objectifs, ton rival et ton histoire.',at:0,act:'carriere',show:()=>carOn(),badge:()=>S.car&&Array.isArray(S.car.q)&&S.car.q.length?'nouveau':''},
  {k:'skills',h:'joueur',ic:'🌳',n:'Compétences',d:'Dribbleur, buteur, mur ou meneur ?',at:0,act:'skills',show:()=>S.heroMode&&heroP(),badge:()=>skAvail()?skAvail()+' pt à placer':''},
  {k:'look',h:'joueur',ic:'🎨',n:'Look et coup spécial',d:'Coiffure, crosse, célébration, cri de but…',at:0,act:'lookopen',show:()=>S.heroMode&&heroP()},
  {k:'talents',h:'joueur',ic:'🌳',n:'Talents',d:'Buteur, meneur ou roc : choisis ton style.',at:4,act:'talents',show:()=>S.heroMode&&heroP(),badge:()=>talPts()?talPts()+' point'+(talPts()>1?'s':''):''},
@@ -8199,7 +8210,7 @@ const CAR_RANKS=[
   {ic:'🌱',n:'Espoir du club',r:0},{ic:'🔁',n:'Remplaçant qui monte',r:60},{ic:'👕',n:'Titulaire',r:160},{ic:'🔑',n:'Joueur clé',r:320},
   {ic:'©️',n:'Capitaine',r:520,alt:'Leader de jeu'},{ic:'🗺️',n:'Sélection provinciale',r:800},{ic:'🦁',n:'Espoir national',r:1150},{ic:'🏆',n:'Légende du club',r:1600}];
 function carOn(){return !!(S&&S.heroMode&&heroP())}
-function car(){if(!S.car){S.car={v:1,rep:0,rank:0,q:[],done:{},ch:{},seasons:{},rival:null,h2h:{w:0,d:0,l:0},start:S.season,log:[]};carObjSet()}return S.car}
+function car(){if(!S.car||typeof S.car!=='object'){S.car={v:1,rep:0,rank:0,q:[],done:{},ch:{},seasons:{},rival:null,h2h:{w:0,d:0,l:0},start:S.season,log:[]};carObjSet()}const C=S.car;if(!Array.isArray(C.q))C.q=[];if(!C.done||typeof C.done!=='object')C.done={};if(!C.ch)C.ch={};if(!C.seasons)C.seasons={};if(!C.h2h)C.h2h={w:0,d:0,l:0};if(!Array.isArray(C.log))C.log=[];if(typeof C.rep!=='number')C.rep=0;if(typeof C.rank!=='number')C.rank=carRankOf(C.rep);if(!C.obj)carObjSet();return C}
 function carRankOf(rep){let k=0;CAR_RANKS.forEach((r,i)=>{if(rep>=r.r)k=i});return k}
 function carRankName(k){const R=CAR_RANKS[k],C=S.car;return k===4&&C&&C.ch.captain===false?R.alt:R.n}
 function carSeason(){const C=car();return C.seasons[S.season]=C.seasons[S.season]||{g:0,a:0,motm:0,notes:[],m:0,w:0,rep:0}}
@@ -8233,7 +8244,7 @@ function carQ(id){const C=car();if(C.done[id]||C.q.includes(id))return;C.q.push(
 /* ---------- scènes en BD ---------- */
 function carCast(k){const H=heroP(),R0=carRival();
   if(k==='me')return {svg:capPortrait({...figOf(H),gk:false}),n:first(H),r:'toi'};
-  if(k==='rival'&&R0)return {svg:capPortrait(carRivalFig()),n:R0.name,r:`capitaine de ${team(R0.club).name}`};
+  if(k==='rival'&&R0&&carRivalFig())return {svg:capPortrait(carRivalFig()),n:R0.name,r:`capitaine de ${team(R0.club).name}`};
   return {coach:['🧢','Coach Max','ton entraîneur'],fam:['🏡','Ta famille','à la maison'],jour:['📰','Julie','journaliste de la Gazette'],pres:['🎩',S.pres?S.pres.name:'Le président','président du club'],scout:['🕵️','Sam','recruteur'],sel:['🦁','Coach Inès','sélectionneuse'],mate:['🙋','Léo','ton coéquipier']}[k]}
 function carScene(id){const C=car(),H=heroP(),me=S.teams[0].name,R0=carRival(),rv=R0?R0.name:'',rc=R0?team(R0.club).name:'',hn=first(H),s=carSeason(),rk=C.rank;
   if(id==='debut')return {t:'Chapitre 1 · Le début de l’aventure',p:[['fam',`${hn}, aujourd’hui commence ta carrière de hockeyeur à ${me} ! On est fiers de toi.`],['coach','Ici, tout le monde commence en bas. Joue bien, aide l’équipe, et tu monteras.'],['me','Un jour, je serai la légende de ce club !'],['coach',`Alors au travail ! Tes objectifs de la saison sont dans « 📖 Ma carrière ».`]]};
@@ -8259,12 +8270,13 @@ function carChoice(id,v){const C=car(),H=heroP();C.done[id]=true;
   if(id==='rank4'){C.ch.captain=v==='capOui';if(C.ch.captain){unlock('capitaine');toast('©️ Tu es capitaine ! Quand l’équipe gagne, tout le monde a plus de moral.')}else{H.pts=(H.pts||0)+1;toast('🎯 +1 point de talent pour progresser.')}}
   if(id.startsWith('offer')){if(v==='reste'){C.rep+=30;C.loyal=(C.loyal||0)+1;unlock('fidele');toast('❤️ +30 réputation : les supporters t’adorent !')}else{setTimeout(()=>carTrialStart(),300)}}
   save()}
-function carSceneHTML(id,d){const P=d.p.map(([k,txt],i)=>{const c=carCast(k);if(!c)return '';const face=c.svg?`<span class="bdface">${c.svg}</span>`:`<span class="bdface em">${c[0]}</span>`,nm=c.svg?c.n:c[1],rl=c.svg?c.r:c[2];
+function carSceneHTML(id,d){const P=d.p.map(([k,txt],i)=>{let c=null;try{c=carCast(k)}catch(e){c=null}if(!c)return '';const face=c.svg?`<span class="bdface">${c.svg}</span>`:`<span class="bdface em">${c[0]}</span>`,nm=c.svg?c.n:c[1],rl=c.svg?c.r:c[2];
     return `<div class="bdp ${k==='me'?'me':''}" style="animation-delay:${i*.5}s">${face}<div class="bdb"><b>${esc(nm)}</b><small>${esc(rl)}</small><p>${esc(txt)}</p></div></div>`}).join('');
   return `<div class="box mid fit scene bd" role="dialog" aria-modal="true" aria-label="Carrière"><p class="bdt">📖 ${esc(d.t)}</p><div class="bdgrid">${P}</div>
    <div class="row bdc" style="justify-content:flex-end;margin-top:10px">${d.c?d.c.map(([l,v])=>`<button class="btn go" data-act="carch" data-v="${id}|${v}">${esc(l)}</button>`).join(''):`<button class="btn go" data-act="carch" data-v="${id}|ok">Continuer ▶</button>`}</div></div>`}
-function openCarScene(id,replay){const d=carScene(id);if(!d){car().done[id]=true;return false}const m=$('#modal');m.hidden=false;m.innerHTML=carSceneHTML(id,d);if(replay)m.querySelectorAll('[data-act="carch"]').forEach(b=>{b.dataset.act='carreplay'});try{SND.ding()}catch(e){}return true}
-function carCheck(){if(!carOn()||ui.tab!=='club'||ui.match)return;const C=car();if(!C.q.length)return;if(navigator.webdriver&&!window.__carTest)return;
+function openCarScene(id,replay){let d=null,html='';try{d=carScene(id);if(d)html=carSceneHTML(id,d)}catch(e){console.warn('scène',id,e);d=null}if(!d||!html){car().done[id]=true;return false}const m=$('#modal');m.innerHTML=html;m.hidden=false;if(replay)m.querySelectorAll('[data-act="carch"]').forEach(b=>{b.dataset.act='carreplay'});try{SND.ding()}catch(e){}return true}
+function carCheck(){try{carCheck0()}catch(e){console.warn(e)}}
+function carCheck0(){if(!carOn()||ui.tab!=='club'||ui.match)return;const C=car();if(!C.q.length)return;if(navigator.webdriver&&!window.__carTest)return;
   setTimeout(()=>{const m=$('#modal');if(!m.hidden||ui.match||ui.tab!=='club'||document.querySelector('.cmk'))return;while(C.q.length){const id=C.q.shift();if(C.done[id])continue;if(openCarScene(id))break}save()},1400)}
 /* ---------- match d'essai dans un grand club ---------- */
 function carBigClub(){const ids=S.teams.map((t,i)=>i).filter(i=>i!==0&&S.teams[i]&&S.teams[i].div===0&&!S.teams[i].special);if(!ids.length)return null;return ids.sort((a,b)=>(team(b).att+team(b).def)-(team(a).att+team(a).def))[0]}
@@ -8295,7 +8307,8 @@ function openCareer(){if(!carOn())return;const C=car(),H=heroP(),k=C.rank,R=CAR_
    <h3>📊 Saison par saison</h3><table class="cart"><tr><th></th><th>M</th><th>⚽</th><th>🅰️</th><th>Note</th><th>⭐</th><th>Rép.</th></tr>${seasons||'<tr><td colspan="7">Joue ton premier match !</td></tr>'}</table>
    ${chapters?`<h3>📚 Chapitres vécus</h3><div class="row" style="flex-wrap:wrap;gap:6px">${chapters}</div>`:''}
    <p class="hint">La réputation vient de tes matchs : note, buts, passes décisives, joueur du match, défis réussis, victoires… et des matchs contre ton rival.</p></div>`}
-function carMiniHTML(){if(!carOn())return '';const C=car(),k=C.rank,R=CAR_RANKS[k],N=CAR_RANKS[k+1],pct=N?Math.round((C.rep-R.r)/(N.r-R.r)*100):100;
+function carMiniHTML(){try{return carMiniHTML0()}catch(e){console.warn(e);return ''}}
+function carMiniHTML0(){if(!carOn())return '';const C=car(),k=C.rank,R=CAR_RANKS[k],N=CAR_RANKS[k+1],pct=N?Math.round((C.rep-R.r)/(N.r-R.r)*100):100;
   return `<button class="carmini" data-act="carriere"><span>📖</span><div><b>Ma carrière : ${R.ic} ${esc(carRankName(k))}</b><div class="carbar"><i style="width:${pct}%"></i></div></div>${C.q.length?'<em>nouveau</em>':''}</button>`}
 /* ======================= CARTES : échange 3 doubles → 1 carte plus rare · nouvelles super cartes MYTHIQUES ======================= */
 RAR.m=['Mythique','#ff3dbb'];
