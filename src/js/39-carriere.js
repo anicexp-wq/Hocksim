@@ -91,7 +91,7 @@ function openCareer(){if(!carOn())return;const C=car(),H=heroP(),k=C.rank,R=CAR_
   const obj=(C.obj&&C.obj.s===S.season?C.obj.list:[]).map(o=>{const v=carObjVal(o),ok=v>=o.n;return `<div class="caro ${ok?'ok':''}"><span>${ok?'✅':'🎯'} ${esc(o.t)}</span><b>${o.k==='note'?(v?v.toFixed(1):'—'):v} / ${o.n}</b></div>`}).join('');
   const seasons=Object.entries(C.seasons).sort((a,b)=>b[0]-a[0]).map(([sn,x])=>`<tr><td>S${sn}</td><td>${x.m}</td><td>${x.g}</td><td>${x.a}</td><td>${x.notes.length?(x.notes.reduce((a,b)=>a+b,0)/x.notes.length).toFixed(1):'—'}</td><td>${x.motm}</td><td>+${x.rep}</td></tr>`).join('');
   const chapters=Object.keys(C.done).filter(id=>carScene(id)).map(id=>`<button class="btn sm" data-act="carscene" data-v="${id}">${esc(carScene(id).t)}</button>`).join(' ');
-  m.innerHTML=`<div class="box mid fit car" role="dialog" aria-modal="true" aria-label="Ma carrière"><button class="x" data-act="close" aria-label="Fermer">✕</button>
+  m.innerHTML=`<div class="box mid fit car" role="dialog" aria-modal="true" aria-label="Ma carrière"><button class="mx" data-act="closeinfo" aria-label="Fermer">✕</button>
    <div class="carhead"><span class="carface">${capPortrait({...figOf(H),gk:false})}</span><div><h2 style="margin:0">📖 La carrière de ${esc(first(H)+uqTitle())}</h2><p class="carrank">${R.ic} ${esc(carRankName(k))}${C.ch.captain?' · ©️ capitaine':''}</p>
    <div class="carbar"><i style="width:${pct}%"></i></div><small>${N?`${C.rep} / ${N.r} de réputation → ${N.ic} ${esc(N.n)}`:`${C.rep} de réputation · sommet atteint !`}</small></div></div>
    <h3>🪜 L’échelle de la carrière</h3><div class="carladder">${ladder}</div>

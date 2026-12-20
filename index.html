@@ -1196,6 +1196,8 @@ button,.btn,.tok,.fsbt{touch-action:manipulation}
 .uqrev{text-align:center}.uqrt{font:900 15px "Baloo 2",sans-serif;color:#b8860b;letter-spacing:1px;margin:0}.uqbig{font-size:86px;line-height:1.1;animation:uqPop .7s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 0 18px #FFC928)}
 @keyframes uqPop{from{transform:scale(.2) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.uqbig{animation:none}}
+.mx{position:sticky;top:0;float:right;z-index:3;width:42px;height:42px;margin:-4px -4px 0 8px;border-radius:50%;border:2px solid var(--edge);background:var(--surface);color:var(--ink);font-size:20px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.mx:active{transform:scale(.92)}
 </style>
 </head>
 <body>
@@ -1215,7 +1217,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* deux parties séparées : U12 et U10 */
 const SLOTS={u12:{cat:'U12',key:'hockey-manager-junior-u12-v1'},u10:{cat:'U10',key:'hockey-manager-junior-u10-v1'},u8:{cat:'U8',key:'hockey-manager-junior-u8-v1'}};
-const APP_V='v105';
+const APP_V='v106';
 let SLOT=(()=>{try{return localStorage.getItem('hmj-slot')||'u12'}catch(e){return 'u12'}})();
 const keyOf=()=>SLOTS[SLOT].key;
 function save(){try{localStorage.setItem(keyOf(),JSON.stringify(S))}catch(e){}}
@@ -8310,7 +8312,7 @@ function openCareer(){if(!carOn())return;const C=car(),H=heroP(),k=C.rank,R=CAR_
   const obj=(C.obj&&C.obj.s===S.season?C.obj.list:[]).map(o=>{const v=carObjVal(o),ok=v>=o.n;return `<div class="caro ${ok?'ok':''}"><span>${ok?'✅':'🎯'} ${esc(o.t)}</span><b>${o.k==='note'?(v?v.toFixed(1):'—'):v} / ${o.n}</b></div>`}).join('');
   const seasons=Object.entries(C.seasons).sort((a,b)=>b[0]-a[0]).map(([sn,x])=>`<tr><td>S${sn}</td><td>${x.m}</td><td>${x.g}</td><td>${x.a}</td><td>${x.notes.length?(x.notes.reduce((a,b)=>a+b,0)/x.notes.length).toFixed(1):'—'}</td><td>${x.motm}</td><td>+${x.rep}</td></tr>`).join('');
   const chapters=Object.keys(C.done).filter(id=>carScene(id)).map(id=>`<button class="btn sm" data-act="carscene" data-v="${id}">${esc(carScene(id).t)}</button>`).join(' ');
-  m.innerHTML=`<div class="box mid fit car" role="dialog" aria-modal="true" aria-label="Ma carrière"><button class="x" data-act="close" aria-label="Fermer">✕</button>
+  m.innerHTML=`<div class="box mid fit car" role="dialog" aria-modal="true" aria-label="Ma carrière"><button class="mx" data-act="closeinfo" aria-label="Fermer">✕</button>
    <div class="carhead"><span class="carface">${capPortrait({...figOf(H),gk:false})}</span><div><h2 style="margin:0">📖 La carrière de ${esc(first(H)+uqTitle())}</h2><p class="carrank">${R.ic} ${esc(carRankName(k))}${C.ch.captain?' · ©️ capitaine':''}</p>
    <div class="carbar"><i style="width:${pct}%"></i></div><small>${N?`${C.rep} / ${N.r} de réputation → ${N.ic} ${esc(N.n)}`:`${C.rep} de réputation · sommet atteint !`}</small></div></div>
    <h3>🪜 L’échelle de la carrière</h3><div class="carladder">${ladder}</div>
@@ -8441,13 +8443,13 @@ function uqHeroBall(M){if(!M||!M.eng||!S.heroMode)return false;const hi=pilHi(M)
 function uqProgTxt(it){const U=uqS();if(!it[6])return '';const v=Math.min(U.prog[it[6][0]]||0,it[6][1]);return ` <b>(${v}/${it[6][1]})</b>`}
 function openUniq(){const U=uqS(),H=heroP();if(!H)return;const m=$('#modal');m.hidden=false;const own=UQ.filter(x=>U.own[x[0]]).length;
   const prev=capPortrait({...figOf(H),gk:false});
-  m.innerHTML=`<div class="box mid fit uqbox" role="dialog" aria-modal="true" aria-label="Objets uniques"><button class="x" data-act="close" aria-label="Fermer">✕</button>
+  m.innerHTML=`<div class="box mid fit uqbox" role="dialog" aria-modal="true" aria-label="Objets uniques"><button class="mx" data-act="closeinfo" aria-label="Fermer">✕</button>
    <div class="carhead"><span class="carface">${prev}</span><div><h2 style="margin:0">🎖️ Objets uniques</h2><p class="hint" style="margin:2px 0">${esc(first(H))}${esc(uqTitle())} · <b>${own}/${UQ.length}</b> objets</p><small class="hint">Chaque objet est unique : on ne peut pas l’acheter, il faut le gagner par un exploit ! Équipe-le pour le voir sur ton joueur, en match et en 3D.</small></div></div>
    ${UQ_SLOTS.map(([slot,ic,nm])=>`<h3 style="margin:14px 0 6px">${ic} ${nm}</h3><div class="uqgrid">${UQ.filter(x=>x[1]===slot).map(it=>{const has=U.own[it[0]],on=U.eq[slot]===it[0];
      return `<div class="uqc ${has?'':'lock'} ${on?'on':''}"><i>${has?it[2]:'🔒'}</i><b>${esc(it[3])}</b><small>${esc(it[4])}${has?'':uqProgTxt(it)}</small>${has?`<button class="btn sm ${on?'':'go'}" data-act="uqeq" data-v="${slot}|${on?'':it[0]}">${on?'Retirer':'Équiper'}</button>`:''}</div>`}).join('')}</div>`).join('')}</div>`}
 function uqReveal(id){const it=UQ.find(x=>x[0]===id);if(!it)return false;const m=$('#modal');m.hidden=false;const H=heroP();
   m.innerHTML=`<div class="box small uqrev" role="dialog" aria-modal="true" aria-label="Objet unique"><p class="uqrt">🎖️ OBJET UNIQUE GAGNÉ !</p><div class="uqbig">${it[2]}</div><h2 style="margin:4px 0">${esc(it[3])}</h2><p class="hint">${esc(it[4])}</p>
-   <p>Il est déjà équipé sur ${esc(H?first(H):'ton joueur')} : regarde-le en match !</p><div class="row" style="justify-content:center;gap:8px"><button class="btn" data-act="uqopen">🎖️ Mes objets</button><button class="btn go" data-act="close">Génial !</button></div></div>`;
+   <p>Il est déjà équipé sur ${esc(H?first(H):'ton joueur')} : regarde-le en match !</p><div class="row" style="justify-content:center;gap:8px"><button class="btn" data-act="uqopen">🎖️ Mes objets</button><button class="btn go" data-act="closeinfo">Génial !</button></div></div>`;
   try{confettiBurst()}catch(e){}return true}
 function uqCheck(){try{if(!S.heroMode||ui.tab!=='club'||ui.match)return;const U=uqS();if(!U.q.length)return;if(navigator.webdriver&&!window.__uqTest)return;
   setTimeout(()=>{const m=$('#modal');if(!m.hidden||ui.match)return;const id=U.q.shift();save();uqReveal(id)},2300)}catch(e){console.warn(e)}}

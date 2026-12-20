@@ -1178,3 +1178,5 @@ button,.btn,.tok,.fsbt{touch-action:manipulation}
 .uqrev{text-align:center}.uqrt{font:900 15px "Baloo 2",sans-serif;color:#b8860b;letter-spacing:1px;margin:0}.uqbig{font-size:86px;line-height:1.1;animation:uqPop .7s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 0 18px #FFC928)}
 @keyframes uqPop{from{transform:scale(.2) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.uqbig{animation:none}}
+.mx{position:sticky;top:0;float:right;z-index:3;width:42px;height:42px;margin:-4px -4px 0 8px;border-radius:50%;border:2px solid var(--edge);background:var(--surface);color:var(--ink);font-size:20px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.mx:active{transform:scale(.92)}

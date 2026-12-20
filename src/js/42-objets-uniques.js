@@ -50,13 +50,13 @@ function uqHeroBall(M){if(!M||!M.eng||!S.heroMode)return false;const hi=pilHi(M)
 function uqProgTxt(it){const U=uqS();if(!it[6])return '';const v=Math.min(U.prog[it[6][0]]||0,it[6][1]);return ` <b>(${v}/${it[6][1]})</b>`}
 function openUniq(){const U=uqS(),H=heroP();if(!H)return;const m=$('#modal');m.hidden=false;const own=UQ.filter(x=>U.own[x[0]]).length;
   const prev=capPortrait({...figOf(H),gk:false});
-  m.innerHTML=`<div class="box mid fit uqbox" role="dialog" aria-modal="true" aria-label="Objets uniques"><button class="x" data-act="close" aria-label="Fermer">✕</button>
+  m.innerHTML=`<div class="box mid fit uqbox" role="dialog" aria-modal="true" aria-label="Objets uniques"><button class="mx" data-act="closeinfo" aria-label="Fermer">✕</button>
    <div class="carhead"><span class="carface">${prev}</span><div><h2 style="margin:0">🎖️ Objets uniques</h2><p class="hint" style="margin:2px 0">${esc(first(H))}${esc(uqTitle())} · <b>${own}/${UQ.length}</b> objets</p><small class="hint">Chaque objet est unique : on ne peut pas l’acheter, il faut le gagner par un exploit ! Équipe-le pour le voir sur ton joueur, en match et en 3D.</small></div></div>
    ${UQ_SLOTS.map(([slot,ic,nm])=>`<h3 style="margin:14px 0 6px">${ic} ${nm}</h3><div class="uqgrid">${UQ.filter(x=>x[1]===slot).map(it=>{const has=U.own[it[0]],on=U.eq[slot]===it[0];
      return `<div class="uqc ${has?'':'lock'} ${on?'on':''}"><i>${has?it[2]:'🔒'}</i><b>${esc(it[3])}</b><small>${esc(it[4])}${has?'':uqProgTxt(it)}</small>${has?`<button class="btn sm ${on?'':'go'}" data-act="uqeq" data-v="${slot}|${on?'':it[0]}">${on?'Retirer':'Équiper'}</button>`:''}</div>`}).join('')}</div>`).join('')}</div>`}
 function uqReveal(id){const it=UQ.find(x=>x[0]===id);if(!it)return false;const m=$('#modal');m.hidden=false;const H=heroP();
   m.innerHTML=`<div class="box small uqrev" role="dialog" aria-modal="true" aria-label="Objet unique"><p class="uqrt">🎖️ OBJET UNIQUE GAGNÉ !</p><div class="uqbig">${it[2]}</div><h2 style="margin:4px 0">${esc(it[3])}</h2><p class="hint">${esc(it[4])}</p>
-   <p>Il est déjà équipé sur ${esc(H?first(H):'ton joueur')} : regarde-le en match !</p><div class="row" style="justify-content:center;gap:8px"><button class="btn" data-act="uqopen">🎖️ Mes objets</button><button class="btn go" data-act="close">Génial !</button></div></div>`;
+   <p>Il est déjà équipé sur ${esc(H?first(H):'ton joueur')} : regarde-le en match !</p><div class="row" style="justify-content:center;gap:8px"><button class="btn" data-act="uqopen">🎖️ Mes objets</button><button class="btn go" data-act="closeinfo">Génial !</button></div></div>`;
   try{confettiBurst()}catch(e){}return true}
 function uqCheck(){try{if(!S.heroMode||ui.tab!=='club'||ui.match)return;const U=uqS();if(!U.q.length)return;if(navigator.webdriver&&!window.__uqTest)return;
   setTimeout(()=>{const m=$('#modal');if(!m.hidden||ui.match)return;const id=U.q.shift();save();uqReveal(id)},2300)}catch(e){console.warn(e)}}
