@@ -48,11 +48,11 @@ function pcxPick(E,s,ex){const sl=eSl(s);let b=-1,bs=1e9;E[s].forEach((p,i)=>{if
 function pcxStart(M,side){const E=M.eng,hi=pilHi(M);const X=side==='att'?(x=>EW-x):(x=>x),A=side==='att'?'u':'o',D=side==='att'?'o':'u',sd=R()<.5?1:-1;
   const hit=side==='att'?hi:pcxPick(E,'o',[]),inj=pcxPick(E,A,[hit]),stp=pcxPick(E,A,[hit,inj]),dev=pcxPick(E,A,[hit,inj,stp]);
   const pc={side,ph:side==='att'?'choose':'set',t:0,sd,hit,inj,stp,dev,A,D,play:null,rush:[],st:GPN()};M.pcx=pc;E.ball.fl=null;
-  E[A].forEach((p,i)=>{p.vx=p.vy=0;if(p.sin>0)return;if(i===0&&!isU8()){p.x=X(EW/2+4);p.y=EGY;return}const k=i%4;p.x=X(12.3);p.y=EGY+(k-1.5)*3.4});
+  E[A].forEach((p,i)=>{p.vx=p.vy=0;if(p.sin>0)return;if(i===0&&!isU8()){p.x=X(EW/2+4);p.y=EGY;return}const k=i%4;p.x=X(12.9);p.y=EGY+(k-1.5)*3.4});
   E[D].forEach((p,i)=>{p.vx=p.vy=0;if(p.sin>0)return;p.x=X(EW/2+1.5);p.y=6+i*(EH-12)/Math.max(1,E[D].length-1)});
   const gk=E[D][0];gk.x=X(.7);gk.y=EGY;
   let rs=E[D].map((p,i)=>i).filter(i=>i>0&&!(E[D][i].sin>0));if(side==='def'&&hi>0&&rs.includes(hi))rs=[hi,...rs.filter(i=>i!==hi)];rs=rs.slice(0,4);pc.rush=rs;rs.forEach((i,k)=>{const p=E[D][i];p.x=X(.25);p.y=EGY+[2.4*sd,-1.6*sd,4.2*sd,-4.2*sd][k]});
-  const ij=E[A][inj];ij.x=X(.3);ij.y=EGY+sd*8.5;const st=E[A][stp];st.x=X(11.6);st.y=EGY+.5*sd;const ht=E[A][hit];ht.x=X(12.6);ht.y=EGY-.9*sd;if(dev>=0){const dv=E[A][dev];dv.x=X(3.8);dv.y=EGY-2.4*sd}
+  const ij=E[A][inj];ij.x=X(.3);ij.y=EGY+sd*10.2;const st=E[A][stp];st.x=X(13.3);st.y=EGY+.5*sd;const ht=E[A][hit];ht.x=X(12.4);ht.y=EGY-.9*sd;if(dev>=0){const dv=E[A][dev];dv.x=X(12.9);dv.y=EGY-6.5*sd}
   E.ball={x:ij.x,y:ij.y,own:null,fl:null};pc.first=rs[0];E.dec=9;M.st[A].pc=(M.st[A].pc||0)+1;
   SND.whistle?SND.whistle():SND.ding();pcxUI(M);momE(M,A,6)}
 function pcxUI(M){const pc=M.pcx;let el=$('#pcxui');if(!pc){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='pcxui';document.body.appendChild(el)}
@@ -94,6 +94,8 @@ function pcxStep(M,dt){const pc=M.pcx,E=M.eng,B=E.ball,X=pc.side==='att'?(x=>EW-
       if(pc.side==='att'&&k===0&&(pc.ph==='inject'||pc.ph==='wait')&&now-(pc.injT||now)<120)return;
       if(k===1){tx=X(1.2);ty=EGY+(pc.sd||1)*1.6}else if(k>=2){tx=X(6.5);ty=EGY+(k===2?3.5:-3.5)}
       eMove(p,tx,ty,sp,dt)});const gk=E[pc.D][0];eMove(gk,X(.9),EGY+clamp((B.y-EGY)*.25,-1.2,1.2),4,dt)}
+  /* le dévieur n'entre dans le cercle qu'une fois la balle relancée (règle) */
+  if(pc.dev>=0&&pc.injT){const dv=E[pc.A][pc.dev];if(dv&&!(dv.sin>0))eMove(dv,X(3.8),EGY-2.4*pc.sd,6.5,dt)}
   if(pc.side==='def'&&pc.hitReady&&(pc.ph==='rushing'||pc.ph==='inject')&&now-pc.hitT>380)pcxShootO(M);
   if(pc.side==='def'&&pc.ph==='gk'&&pc.hitReady&&now-pc.hitT>1100)pcxShootO(M);
   /* temps de visée : le premier sortant arrive sur le tireur */

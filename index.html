@@ -1256,7 +1256,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* deux parties séparées : U12 et U10 */
 const SLOTS={u12:{cat:'U12',key:'hockey-manager-junior-u12-v1'},u10:{cat:'U10',key:'hockey-manager-junior-u10-v1'},u8:{cat:'U8',key:'hockey-manager-junior-u8-v1'}};
-const APP_V='v108';
+const APP_V='v109';
 let SLOT=(()=>{try{return localStorage.getItem('hmj-slot')||'u12'}catch(e){return 'u12'}})();
 const keyOf=()=>SLOTS[SLOT].key;
 function save(){try{localStorage.setItem(keyOf(),JSON.stringify(S))}catch(e){}}
@@ -8143,11 +8143,11 @@ function pcxPick(E,s,ex){const sl=eSl(s);let b=-1,bs=1e9;E[s].forEach((p,i)=>{if
 function pcxStart(M,side){const E=M.eng,hi=pilHi(M);const X=side==='att'?(x=>EW-x):(x=>x),A=side==='att'?'u':'o',D=side==='att'?'o':'u',sd=R()<.5?1:-1;
   const hit=side==='att'?hi:pcxPick(E,'o',[]),inj=pcxPick(E,A,[hit]),stp=pcxPick(E,A,[hit,inj]),dev=pcxPick(E,A,[hit,inj,stp]);
   const pc={side,ph:side==='att'?'choose':'set',t:0,sd,hit,inj,stp,dev,A,D,play:null,rush:[],st:GPN()};M.pcx=pc;E.ball.fl=null;
-  E[A].forEach((p,i)=>{p.vx=p.vy=0;if(p.sin>0)return;if(i===0&&!isU8()){p.x=X(EW/2+4);p.y=EGY;return}const k=i%4;p.x=X(12.3);p.y=EGY+(k-1.5)*3.4});
+  E[A].forEach((p,i)=>{p.vx=p.vy=0;if(p.sin>0)return;if(i===0&&!isU8()){p.x=X(EW/2+4);p.y=EGY;return}const k=i%4;p.x=X(12.9);p.y=EGY+(k-1.5)*3.4});
   E[D].forEach((p,i)=>{p.vx=p.vy=0;if(p.sin>0)return;p.x=X(EW/2+1.5);p.y=6+i*(EH-12)/Math.max(1,E[D].length-1)});
   const gk=E[D][0];gk.x=X(.7);gk.y=EGY;
   let rs=E[D].map((p,i)=>i).filter(i=>i>0&&!(E[D][i].sin>0));if(side==='def'&&hi>0&&rs.includes(hi))rs=[hi,...rs.filter(i=>i!==hi)];rs=rs.slice(0,4);pc.rush=rs;rs.forEach((i,k)=>{const p=E[D][i];p.x=X(.25);p.y=EGY+[2.4*sd,-1.6*sd,4.2*sd,-4.2*sd][k]});
-  const ij=E[A][inj];ij.x=X(.3);ij.y=EGY+sd*8.5;const st=E[A][stp];st.x=X(11.6);st.y=EGY+.5*sd;const ht=E[A][hit];ht.x=X(12.6);ht.y=EGY-.9*sd;if(dev>=0){const dv=E[A][dev];dv.x=X(3.8);dv.y=EGY-2.4*sd}
+  const ij=E[A][inj];ij.x=X(.3);ij.y=EGY+sd*10.2;const st=E[A][stp];st.x=X(13.3);st.y=EGY+.5*sd;const ht=E[A][hit];ht.x=X(12.4);ht.y=EGY-.9*sd;if(dev>=0){const dv=E[A][dev];dv.x=X(12.9);dv.y=EGY-6.5*sd}
   E.ball={x:ij.x,y:ij.y,own:null,fl:null};pc.first=rs[0];E.dec=9;M.st[A].pc=(M.st[A].pc||0)+1;
   SND.whistle?SND.whistle():SND.ding();pcxUI(M);momE(M,A,6)}
 function pcxUI(M){const pc=M.pcx;let el=$('#pcxui');if(!pc){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='pcxui';document.body.appendChild(el)}
@@ -8189,6 +8189,8 @@ function pcxStep(M,dt){const pc=M.pcx,E=M.eng,B=E.ball,X=pc.side==='att'?(x=>EW-
       if(pc.side==='att'&&k===0&&(pc.ph==='inject'||pc.ph==='wait')&&now-(pc.injT||now)<120)return;
       if(k===1){tx=X(1.2);ty=EGY+(pc.sd||1)*1.6}else if(k>=2){tx=X(6.5);ty=EGY+(k===2?3.5:-3.5)}
       eMove(p,tx,ty,sp,dt)});const gk=E[pc.D][0];eMove(gk,X(.9),EGY+clamp((B.y-EGY)*.25,-1.2,1.2),4,dt)}
+  /* le dévieur n'entre dans le cercle qu'une fois la balle relancée (règle) */
+  if(pc.dev>=0&&pc.injT){const dv=E[pc.A][pc.dev];if(dv&&!(dv.sin>0))eMove(dv,X(3.8),EGY-2.4*pc.sd,6.5,dt)}
   if(pc.side==='def'&&pc.hitReady&&(pc.ph==='rushing'||pc.ph==='inject')&&now-pc.hitT>380)pcxShootO(M);
   if(pc.side==='def'&&pc.ph==='gk'&&pc.hitReady&&now-pc.hitT>1100)pcxShootO(M);
   /* temps de visée : le premier sortant arrive sur le tireur */
@@ -8607,13 +8609,13 @@ function openFairPlay(){const F=fpS(),v=Math.round(F.v),col=v>=90?'#1E9E68':v>=7
 
 /* ---------- MODE ARBITRE ---------- */
 const REF_LV={u8:{n:'U8',t:'Arbitre débutant',ic:'🟢',nb:6,win:2.2,pass:60,need:null},u10:{n:'U10',t:'Arbitre de club',ic:'🔵',nb:8,win:1.6,pass:70,need:'u8'},u12:{n:'U12',t:'Arbitre national',ic:'🟣',nb:10,win:1.2,pass:70,need:'u10'}};
-const REF_POOL={u8:['clean','foot','stick','goal','out','clean','foot'],u10:['clean','foot','stick','back','circle','adv','goal','nogoal','out'],u12:['clean','foot','stick','back','back2','circle','goalfoul','adv','goal','nogoal','out','dangerous']};
+const REF_POOL={u8:['clean','foot','stick','goal','out','clean','foot'],u10:['clean','foot','stick','back','circle','adv','goal','nogoal','out','dist5'],u12:['clean','foot','stick','back','back2','circle','goalfoul','adv','goal','nogoal','out','dangerous','fh5','fhok','dist5']};
 const REF_DECS={u8:['fhA','fhB','goal','outA','outB'],u10:['fhA','fhB','pc','goal','nogoal','outA','outB'],u12:['fhA','fhB','pc','ps','goal','nogoal','outA','outB']};
 const REF_CONF={fhA:['fhB','pc','outA'],fhB:['fhA','outB','pc'],pc:['fhA','ps','goal'],ps:['pc','fhA','goal'],goal:['nogoal','pc','fhA'],nogoal:['goal','fhB','pc'],outA:['outB','fhA','fhB'],outB:['outA','fhB','fhA']};
 const REF_GEST={fhA:['fh',1],fhB:['fh',-1],pc:['pc',1],ps:['ps',1],goal:['goal',-1],nogoal:['fh',-1],outA:['fh',1],outB:['fh',-1],adv:['adv',1],clean:['play',1]};
 const REF_FICHE={u8:[['play',1,'Si le défenseur prend la balle avec sa crosse sans toucher le joueur : c’est propre, on laisse jouer.'],['fh',1,'La balle touche un PIED, ou une crosse frappe la crosse ou les jambes d’un joueur : faute ! Coup franc pour l’équipe qui a subi la faute.'],['goal',-1,'La balle passe entièrement la ligne dans le but : BUT ! Les deux bras vers le centre.'],['fh',-1,'La balle sort sur le côté : remise en jeu pour l’équipe qui ne l’a PAS touchée en dernier.']],
- u10:[['pc',1,'Faute d’un défenseur DANS son cercle : corner court pour les attaquants. Les deux bras vers le but.'],['adv',1,'Faute, mais l’équipe qui l’a subie garde la balle et peut attaquer : on crie « Avantage ! » et on laisse jouer.'],['card',1,'Faute dangereuse (tacle par derrière) : carton vert, 2 minutes dehors. Le carton jaune, c’est 5 minutes.'],['fh',-1,'Un but ne compte que si le tir part de l’intérieur du cercle. Sinon : pas de but, coup franc pour les défenseurs.']],
- u12:[['ps',1,'Faute exprès pour empêcher un but tout fait : penalty stroke ! Un bras vers le point, l’autre en l’air.'],['card',1,'Déjà un carton vert et encore une faute dangereuse : carton jaune.'],['fh',-1,'Balle levée dangereuse vers un joueur : faute de celui qui l’a levée.']]};
+ u10:[['pc',1,'Faute d’un défenseur DANS son cercle : corner court pour les attaquants. Les deux bras vers le but.'],['adv',1,'Faute, mais l’équipe qui l’a subie garde la balle et peut attaquer : on crie « Avantage ! » et on laisse jouer.'],['card',1,'Faute dangereuse (tacle par derrière) : carton vert, 2 minutes dehors. Le carton jaune, c’est 5 minutes.'],['fh',-1,'Un but ne compte que si le tir part de l’intérieur du cercle. Sinon : pas de but, coup franc pour les défenseurs.'],['fh',1,'Coup franc : les adversaires reculent à 5 mètres de la balle. S’il est plus près et qu’il joue la balle : faute !']],
+ u12:[['ps',1,'Faute exprès pour empêcher un but tout fait : penalty stroke ! Un bras vers le point, l’autre en l’air.'],['card',1,'Déjà un carton vert et encore une faute dangereuse : carton jaune.'],['fh',-1,'Balle levée dangereuse vers un joueur : faute de celui qui l’a levée.'],['fh',1,'Coup franc d’attaque près du cercle : on recule la balle à 5 m du cercle, tout le monde à 5 m. L’attaquant n’entre dans le cercle qu’une fois que la balle a fait 5 m (ou a été touchée par un autre joueur).'],['pc',1,'Corner court : 4 défenseurs + le gardien derrière la ligne de fond, les autres derrière la ligne médiane, les attaquants hors du cercle. La balle doit SORTIR du cercle avant le tir, et le premier tir frappé ne monte pas plus haut que la planche (46 cm).']]};
 let RF=null;
 function refS(){if(!S.ref||typeof S.ref!=='object')S.ref={best:{},stars:{},dip:{},n:0};const F=S.ref;F.best=F.best||{};F.stars=F.stars||{};F.dip=F.dip||{};return F}
 const refName=()=>{const H=S.heroMode&&heroP();return H?first(H):'toi'};
@@ -8647,7 +8649,7 @@ function refStart(lv){if(!refUnlocked(lv))return;const L=REF_LV[lv],[A,B]=refTea
   refNewInc();RF.last=performance.now();const tok=RF.tok={};const lp=ts=>{if(!RF||RF.tok!==tok)return;if(refStep(ts)!==false)requestAnimationFrame(lp)};requestAnimationFrame(lp)}
 function refHud(){const n=$('#refn'),s=$('#refsc');if(n)n.textContent=`Action ${RF.i+1}/${RF.L.nb}`;if(s)s.textContent=`${Math.round(RF.pts*10)/10} pts`}
 function refMsg(t){const e=$('#refmsg');if(!e)return;e.textContent=t;e.style.opacity=1;RF.msgT=performance.now()}
-function refNewInc(){const k=RF.list[RF.i];RF.inc=refMake(k,RF.lv);RF.t=-0.9;RF.ph='watch';RF.wh=null;RF.cur={w:0,d:0,c:0,g:0,lines:[],dec:null};RF.ug=null;RF.react=null;refHud();refMsg(`👀 Action ${RF.i+1} : observe bien !`);refPanelWatch()}
+function refNewInc(){const k=RF.list[RF.i];RF.inc=refMake(k,RF.lv);RF.t=-0.9;RF.ph='watch';RF.wh=null;RF.cur={w:0,d:0,c:0,g:0,lines:[],dec:null};RF.ug=null;RF.react=null;refHud();refMsg(RF.inc.spot?`🏑 Coup franc pour ${RF.A.name} !`:`👀 Action ${RF.i+1} : observe bien !`);refPanelWatch()}
 function refPanelWatch(){const p=$('#refp');if(!p)return;p.innerHTML=`<div class="refbtns"><button class="btn refwh" data-act="refwh">📣 SIFFLER</button>${RF.lv!=='u8'?'<button class="btn refadv" data-act="refadv">👐 AVANTAGE</button>':''}</div>
   <p class="hint" style="margin:6px 0 0">Siffle dès que tu vois une faute, un but ou une sortie.${RF.lv!=='u8'?' Faute mais l’équipe garde la balle et attaque ? « Avantage » !':''} Si c’est propre : ne touche à rien, laisse jouer. Au moment du duel, le jeu passe au ralenti : regarde bien les deux joueurs entourés 👀.</p>`}
 /* ---------- fabrication d'une action ---------- */
@@ -8691,6 +8693,15 @@ function refMake(k,lv){const p=2.6+R()*1.2,I={k,tI:p,acts:{},ball:[],cue:null,wh
       if(who==='B'){I.cue={t:p-.5,id:'B1',ic:'🏑',h:.2};I.dec='outA';I.expl=`La balle sort sur le côté, touchée en dernier par la crosse de ${RF.B.name} : remise en jeu pour ${RF.A.name}.`}
       else{I.dec='outB';I.expl=`L’attaquant a poussé la balle trop loin, elle sort sur le côté : remise en jeu pour ${RF.B.name}.`}
       I.tI=p;sup(x,12);return refFin(I)}
+    case 'fh5':case 'fhok':case 'dist5':{const an=(R()-.5)*1.1,ux=-Math.cos(an),uz=Math.sin(an),rS=k==='fh5'?RCIR+1.4:k==='fhok'?RCIR+R5+.3:RCIR+R5+3,sx=55+ux*rS,sz=RGZ+uz*rS,t0=2.3;I.spot=[sx,sz];I.t0=t0;
+      if(k==='dist5'){const bx=sx-ux*1.7+uz*.6,bz=sz-uz*1.7-ux*.6;I.tI=t0+.4;ac('A1','A',9,[[0,sx,sz],[t0,sx,sz],[t0+2,sx-ux*.5,sz-uz*.5]]);ac('B1','B',3,[[0,bx,bz],[I.tI,bx,bz],[I.tI+2.5,bx-5,bz+2]]);
+        I.ball.push({t0:0,t1:t0,att:'A1'},{t0,t1:I.tI,to:[bx-.4,.05,bz]},{t0:I.tI,t1:9,att:'B1'});I.dec='fhA';I.card=['none','vert'];
+        I.expl=`Le défenseur était à MOINS de 5 mètres du coup franc et il a pris la balle : faute ! Coup franc pour ${RF.A.name}. Sur un coup franc, les adversaires reculent à 5 mètres.`}
+      else{const ex=55+ux*8.5,ez=RGZ+uz*8.5,sp=4.2;I.tI=t0+(rS-RCIR)/sp;ac('A1','A',9,[[0,sx,sz],[t0,sx,sz],[t0+(rS-8.5)/sp,ex,ez],[t0+(rS-8.5)/sp+2,ex+.5,ez]]);
+        ac('B1','B',3,[[0,sx-ux*(R5+1.2)+uz*2.5,sz-uz*(R5+1.2)-ux*2.5],[t0+.3,sx-ux*(R5+1.2)+uz*2.5,sz-uz*(R5+1.2)-ux*2.5],[I.tI+2,ex-ux*1.2+uz*1.5,ez-uz*1.2-ux*1.5]]);I.ball.push({t0:0,t1:9,att:'A1'});
+        if(k==='fh5'){I.dec='fhB';I.expl=`Le coup franc a été tiré TROP PRÈS du cercle et l’attaquant est entré tout de suite : la balle n’avait pas fait ses 5 mètres. Faute de ${RF.A.name} : coup franc pour ${RF.B.name}. Le bon endroit, c’est 5 mètres en dehors du cercle.`}
+        else{I.whistle=false;I.expl='Le coup franc était bien placé, 5 mètres en dehors du cercle, et la balle a fait ses 5 mètres avant d’entrer : tout est juste, on laisse jouer !'}}
+      sup(sx-2,sz);return refFin(I)}
     case 'dangerous':{ac('A1','A',9,[[0,xm-8,zm],[p-.45,xm-1,zm],[p+2,xm-.5,zm]],{shoot:p-.45});ac('B1','B',3,[[0,xm+5,zm+.3],[8,xm+3.8,zm+.3]],{fall:{t:p,a:-.45}});
       I.ball.push({t0:0,t1:p-.45,att:'A1'},{t0:p-.45,t1:p,to:[xm+3.6,1.3,zm+.3]},{t0:p,t1:p+.7,to:[xm+2.2,0,zm+1.8]});I.cue={t:p,id:'B1',ic:'⚠️',h:1.4};I.dec='fhB';
       I.expl=`L’attaquant a levé la balle fort, droit sur un joueur : c’est dangereux ! Faute de ${RF.A.name}, coup franc pour ${RF.B.name}.`;break}}
@@ -8698,7 +8709,7 @@ function refMake(k,lv){const p=2.6+R()*1.2,I={k,tI:p,acts:{},ball:[],cue:null,wh
 function refFin(I){if(I.whistle===true&&!I.dec)I.dec='fhA';const k=I.k,cu=I.cue,A1=I.acts.A1;
   if(k==='clean')I.fx={k:'clean',t:I.tI};else if(cu&&cu.ic==='🦶')I.fx={k:'foot',who:cu.id,t:cu.t};else if(k==='back'||k==='back2'||k==='goalfoul')I.fx={k:'back',t:I.tI};
   else if(k==='stick'||k==='adv'||k==='circle')I.fx={k:'stick',t:I.tI};else if(k==='goal'||k==='nogoal')I.fx={k:'shot',t:A1.shoot,end:I.tI};
-  else if(k==='out')I.fx={k:'out',t:I.tI-.5,end:I.tI};else if(k==='dangerous')I.fx={k:'danger',t:A1.shoot,end:I.tI};else I.fx={k:'none',t:I.tI};return I}
+  else if(k==='out')I.fx={k:'out',t:I.tI-.5,end:I.tI};else if(k==='dangerous')I.fx={k:'danger',t:A1.shoot,end:I.tI};else if(I.spot)I.fx={k:'fh',t:I.tI,spot:I.spot};else I.fx={k:'none',t:I.tI};return I}
 /* ---------- positions au temps t ---------- */
 function refPos(a,t){const K=a.kf;if(t<=K[0][0])return [K[0][1],K[0][2]];for(let i=1;i<K.length;i++){if(t<=K[i][0]){const k=(t-K[i-1][0])/Math.max(.001,K[i][0]-K[i-1][0]);return [K[i-1][1]+(K[i][1]-K[i-1][1])*k,K[i-1][2]+(K[i][2]-K[i-1][2])*k]}}const L=K[K.length-1];return [L[1],L[2]]}
 function refBall(I,t){let pos=null;for(const s of I.ball){if(t<s.t0)break;const st=pos||refBallAt(I,s,s.t0);if(s.att){const a=I.acts[s.att],q=refPos(a,Math.min(t,s.t1)),q2=refPos(a,Math.min(t,s.t1)+.1);let dx=q2[0]-q[0],dz=q2[1]-q[1];const n=Math.hypot(dx,dz);if(n<.01){dx=a.team==='A'?1:-1;dz=0}else{dx/=n;dz/=n}pos=[q[0]+dx*.7,.05,q[1]+dz*.7+.25]}
@@ -8747,7 +8758,7 @@ function refGest(i){if(!RF||RF.ph!=='q-gest')return;const I=RF.inc,c=RF.cur,B=re
   if(g&&g[0]===ok[0]&&g[1]===ok[1]){c.g=B.g;c.lines.push(['ok','Bon geste !'])}else c.lines.push(['ko','Pas ce geste-là : regarde l’arbitre sur le terrain.']);refFeedback()}
 function refFeedback(){const I=RF.inc,c=RF.cur,tot=Math.round((c.w+c.d+c.c+c.g)*10)/10;RF.ph='fb';RF.pts+=tot;RF.res.push({k:I.k,pts:tot});
   const show=c.dec||I.dec||(I.whistle==='adv'?'adv':'clean');RF.ug=REF_GEST[show]||['play',1];if(RF.cardShown&&refFoulDec(show)){RF.ugCard=RF.cardShown}else RF.ugCard=null;RF.cardShown=null;
-  RF.react={t:RF.t,ok:tot>=7};refHud();if(tot>=7)SND.ok();else SND.ko();
+  RF.react={t:RF.t,ok:tot>=7};{const ft=I.fx?I.fx.t:I.tI;RF.rp={t:Math.max(0,ft-1.2),end:Math.max(ft,I.tI)+1.4}}refHud();if(tot>=7)SND.ok();else SND.ko();
   const last=RF.i+1>=RF.L.nb,gx=GEST[RF.ug[0]]||'';
   $('#refp').innerHTML=`<button class="btn sm refrp" data-act="refreplay">🔁 Revoir au ralenti</button><div class="reffb"><div class="refpts ${tot>=7?'ok':tot>=4?'mid':'ko'}">${tot>=7?'✅':tot>=4?'🟠':'❌'} +${tot} pts</div>${c.lines.map(([k,t])=>`<p class="l">${k==='ok'?'✅':k==='mid'?'🟠':'❌'} ${esc(t)}</p>`).join('')}
    <p class="ex">📘 ${esc(I.expl||'')}</p>${gx&&show!=='clean'?`<p class="hint" style="margin:0 0 6px">🙋 Le geste : ${esc(gx)}.</p>`:''}<button class="btn go" data-act="refnext" style="width:100%">${last?'🏁 Voir mon résultat':'Action suivante ➡️'}</button></div>`}
@@ -8801,7 +8812,7 @@ function refDraw(cv,ts,dt){const r=cv.getBoundingClientRect(),dpr=Math.min(2,dev
     let ang=0;if(a.fall&&t>=a.fall.t)ang=a.fall.a*Math.min(1,(t-a.fall.t)/.25);if(a.id==='GK'&&I.acts.GKdive&&t>=I.acts.GKdive.t)ang=.9*Math.min(1,(t-I.acts.GKdive.t)/.3)*(I.net&&I.net.z>RGZ?-1:1);
     if(im&&im.complete&&im.naturalWidth){c.save();c.translate(it.g[0],it.g[1]);c.rotate(ang*(flip?-1:1));c.drawImage(im._c||im,-w/2,-hp,w,hp);c.restore()}
     if(I.warn===a.id){c.fillStyle='#22C27A';c.strokeStyle='#000';c.lineWidth=1.5;c.beginPath();c.roundRect(it.g[0]+w*.35,it.g[1]-hp-4,9,12,2);c.fill();c.stroke()}
-    if(RF.react&&RF.ph==='fb'&&a.id===(RF.react.ok?'A1':'B1')&&t-RF.react.t<2.4)umpBubble(c,it.g[0],it.g[1]-hp-6,RF.react.ok?'👍 Merci arbitre !':'😠 Arbitre ?!',.9)});
+    if(RF.react&&RF.ph==='fb'&&!RF.rp&&a.id===(RF.react.ok?'A1':'B1')&&t-RF.react.t<2.4)umpBubble(c,it.g[0],it.g[1]-hp-6,RF.react.ok?'👍 Merci arbitre !':'😠 Arbitre ?!',.9)});
   /* projecteur sur le duel + contact dessiné bien visible */
   try{refFx(c,P,I,t,fx,zs,duel,W,H)}catch(er){console.warn(er)}
   if(RF.rp){c.save();c.font='900 16px "Baloo 2",sans-serif';c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=4;c.textAlign='right';c.strokeText('🔁 RALENTI',W-10,24);c.fillText('🔁 RALENTI',W-10,24);c.restore()}
@@ -8827,29 +8838,63 @@ function refFx(c,P,I,t,fx,zs,duel,W,H){const e=t-fx.t,lv=RF.lv,A1=I.acts.A1,B1=I
   if(zs>.05){let fp=null;if(duel){const a=at(A1,t,.6),b=at(B1,t,.6);if(a&&b)fp=[(a[0]+b[0])/2,(a[1]+b[1])/2]}else{const b=P(...(refBall(I,t)||[30,0,22]));if(b)fp=b}
     if(fp){const r=Math.max(W,H)*.22,g=c.createRadialGradient(fp[0],fp[1],r*.55,fp[0],fp[1],r*2.4);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.5*zs})`);c.fillStyle=g;c.fillRect(0,0,W,H)}}
   /* les deux joueurs à surveiller */
-  if(duel&&e<1.8){[A1,B1].forEach(a=>{const g=foot(a,t),h=hgt(a,t);if(!g)return;c.save();c.setLineDash([6,5]);c.lineDashOffset=-t*30;c.strokeStyle=a.team==='A'?'#ffffff':'#FFC928';c.lineWidth=3;c.globalAlpha=.85;c.beginPath();c.ellipse(g[0],g[1],h*.42,h*.15,0,0,7);c.stroke();c.restore()});
+  if(duel&&e<1.8){[A1,B1].forEach(a=>{const g=foot(a,t),h=hgt(a,t);if(!g)return;c.save();c.setLineDash([6,5]);c.lineDashOffset=-t*30;c.strokeStyle='#ffffff';c.lineWidth=3;c.globalAlpha=.85;c.beginPath();c.ellipse(g[0],g[1],h*.42,h*.15,0,0,7);c.stroke();c.restore()});
     if(e<-.9&&RF.ph==='watch'&&!RF.rp){const g=at(B1,t,2.1);if(g)txt(g[0],g[1]-6,'👀','#fff',18)}}
-  if(e<-.4||e>1.8)return;const al=e>1.4?(1.8-e)/.4:1;c.save();c.globalAlpha=Math.max(0,al);
+  if((e<-.4&&fx.k!=='fh')||e>1.8)return;const al=e>1.4?(1.8-e)/.4:1,ann=RF.ph==='fb';
+  /* pendant l'action : un éclair NEUTRE, identique pour tout contact (beau tacle ou faute) — c'est à l'enfant de voir OÙ ça touche.
+     les explications (textes, couleurs, flèches) n'apparaissent qu'après sa décision, au ralenti de correction */
+  const flash=(q)=>{if(!q||e<0||e>.5)return;const k=e/.5;c.save();c.globalAlpha=1-k;c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(q[0],q[1],6+k*28,0,7);c.stroke();c.fillStyle='#fff';c.beginPath();for(let i=0;i<10;i++){const an=i*Math.PI/5,rr=i%2?3.5:9;c[i?'lineTo':'moveTo'](q[0]+Math.cos(an)*rr,q[1]+Math.sin(an)*rr)}c.closePath();c.fill();c.restore()};
+  c.save();c.globalAlpha=Math.max(0,al);
   if(fx.k==='stick'||fx.k==='back'||fx.k==='clean'){const tt=Math.min(t,fx.t),h0=at(B1,tt,.95),tg=fx.k==='clean'?P(...(refBall(I,fx.t)||[0,0,0])):at(A1,tt,.32),p=clamp((e+.4)/.4,0,1);
-    if(fx.k==='back'){const a0=refPos(B1,fx.t-1.1),a1=refPos(B1,fx.t-.1),s0=P(a0[0],.1,a0[1]),s1=P(a1[0],.1,a1[1]);if(s0&&s1){c.save();c.setLineDash([8,6]);c.strokeStyle='#FF8A00';c.lineWidth=4;c.beginPath();c.moveTo(s0[0],s0[1]);c.lineTo(s1[0],s1[1]);c.stroke();c.setLineDash([]);const an=Math.atan2(s1[1]-s0[1],s1[0]-s0[0]);c.fillStyle='#FF8A00';c.beginPath();c.moveTo(s1[0]+Math.cos(an)*10,s1[1]+Math.sin(an)*10);c.lineTo(s1[0]+Math.cos(an+2.5)*10,s1[1]+Math.sin(an+2.5)*10);c.lineTo(s1[0]+Math.cos(an-2.5)*10,s1[1]+Math.sin(an-2.5)*10);c.fill();c.restore()}}
+    if(ann&&fx.k==='back'){const a0=refPos(B1,fx.t-1.1),a1=refPos(B1,fx.t-.1),s0=P(a0[0],.1,a0[1]),s1=P(a1[0],.1,a1[1]);if(s0&&s1){c.save();c.setLineDash([8,6]);c.strokeStyle='#FF8A00';c.lineWidth=4;c.beginPath();c.moveTo(s0[0],s0[1]);c.lineTo(s1[0],s1[1]);c.stroke();c.setLineDash([]);const an=Math.atan2(s1[1]-s0[1],s1[0]-s0[0]);c.fillStyle='#FF8A00';c.beginPath();c.moveTo(s1[0]+Math.cos(an)*10,s1[1]+Math.sin(an)*10);c.lineTo(s1[0]+Math.cos(an+2.5)*10,s1[1]+Math.sin(an+2.5)*10);c.lineTo(s1[0]+Math.cos(an-2.5)*10,s1[1]+Math.sin(an-2.5)*10);c.fill();c.restore()}}
     if(h0&&tg){const ex=h0[0]+(tg[0]-h0[0])*p,ey=h0[1]+(tg[1]-h0[1])*p,lw=clamp(hgt(B1,tt)*.08,4,9);c.lineCap='round';c.strokeStyle='#000';c.lineWidth=lw+3;c.beginPath();c.moveTo(h0[0],h0[1]);c.lineTo(ex,ey);c.stroke();c.strokeStyle='#C68642';c.lineWidth=lw;c.beginPath();c.moveTo(h0[0],h0[1]);c.lineTo(ex,ey);c.stroke();
-      if(e>=0){const r=clamp(hgt(A1,tt)*.2,9,18)*(1+Math.min(e,.3));if(fx.k==='clean'){c.strokeStyle='#22C27A';c.lineWidth=4;c.beginPath();c.arc(tg[0],tg[1],r*.8,0,7);c.stroke();txt(tg[0],tg[1]-r-10,'TOC ! sur la balle','#7CFFB2',lv==='u12'?16:19)}
-        else{c.globalAlpha=.85*Math.max(0,al);star(tg[0]+(tg[0]>h0[0]?r*.6:-r*.6),tg[1],r);c.globalAlpha=Math.max(0,al);txt(tg[0],tg[1]-hgt(A1,tt)-20,fx.k==='back'&&lv!=='u12'?'PAR DERRIÈRE !':'CLAC ! dans les jambes','#FFD23F',lv==='u12'?17:20)}}}}
-  if(fx.k==='foot'){const a=I.acts[fx.who],g=foot(a,fx.t),h=hgt(a,fx.t);if(g&&e>=-.1){const r=h*.22*(1+.25*Math.sin(t*18));c.strokeStyle='#FFD23F';c.lineWidth=4;c.beginPath();c.arc(g[0],g[1]-h*.04,r,0,7);c.stroke();
-    const b=P(...(refBall(I,t)||[0,0,0]));if(b&&e>0){c.setLineDash([5,5]);c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(g[0],g[1]);c.lineTo(b[0],b[1]);c.stroke();c.setLineDash([])}
-    txt(g[0],g[1]-h-14,`🦶 SUR LE PIED${lv==='u12'?'':' de '+(a.team==='A'?'l’attaquant':'du défenseur')} !`,'#FFD23F',lv==='u12'?16:19)}}
-  if(fx.k==='danger'){const s0=at(A1,fx.t,.3),s1=at(B1,fx.t,1.3);if(s0&&s1){c.setLineDash([7,6]);c.strokeStyle='#F0456F';c.lineWidth=4;c.beginPath();c.moveTo(s0[0],s0[1]);c.quadraticCurveTo((s0[0]+s1[0])/2,Math.min(s0[1],s1[1])-20,s1[0],s1[1]);c.stroke();c.setLineDash([]);if(e>.4)txt(s1[0],s1[1]-30,'⚠️ BALLE HAUTE sur un joueur !','#FF9DB4',lv==='u12'?16:19)}}
+      flash(tg);if(ann&&e>=0){const r=clamp(hgt(A1,tt)*.2,9,18);if(fx.k==='clean'){c.strokeStyle='#22C27A';c.lineWidth=4;c.beginPath();c.arc(tg[0],tg[1],r*.8,0,7);c.stroke();txt(tg[0],tg[1]-r-10,'La crosse touche la BALLE','#7CFFB2',17)}
+        else{c.globalAlpha=.85*Math.max(0,al);star(tg[0]+(tg[0]>h0[0]?r*.6:-r*.6),tg[1],r);c.globalAlpha=Math.max(0,al);txt(tg[0],tg[1]-hgt(A1,tt)-20,fx.k==='back'?'Par derrière, dans les jambes':'La crosse touche les JAMBES','#FFD23F',17)}}}}
+  if(fx.k==='foot'){const a=I.acts[fx.who],g=foot(a,fx.t),h=hgt(a,fx.t);flash(g);if(ann&&g&&e>=-.1){const r=h*.22*(1+.25*Math.sin(t*18));c.strokeStyle='#FFD23F';c.lineWidth=4;c.beginPath();c.arc(g[0],g[1]-h*.04,r,0,7);c.stroke();
+    txt(g[0],g[1]-h-14,`La balle touche le PIED ${a.team==='A'?'de l’attaquant':'du défenseur'}`,'#FFD23F',17)}}
+  if(fx.k==='danger'){const s0=at(A1,fx.t,.3),s1=at(B1,fx.t,1.3);if(RF.inc&&t>=I.tI)flash(s1&&[s1[0],s1[1]]);if(ann&&s0&&s1){c.setLineDash([7,6]);c.strokeStyle='#F0456F';c.lineWidth=4;c.beginPath();c.moveTo(s0[0],s0[1]);c.quadraticCurveTo((s0[0]+s1[0])/2,Math.min(s0[1],s1[1])-20,s1[0],s1[1]);c.stroke();c.setLineDash([]);txt(s1[0],s1[1]-30,'Balle levée sur un joueur','#FF9DB4',17)}}
   if(fx.k==='shot'){c.globalAlpha=1;const s0=at(A1,fx.t,0),pts=[];for(let a=0;a<=28;a++){const an=-Math.PI/2+Math.PI*a/28,q=P(RPL-Math.cos(an)*12,0,RGZ+Math.sin(an)*12);if(q)pts.push(q)}
-    c.strokeStyle='#FFD23F';c.lineWidth=5;c.shadowColor='#FFD23F';c.shadowBlur=10;c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();c.shadowBlur=0;
-    if(s0&&e>=0){c.fillStyle='#FFD23F';c.beginPath();c.arc(s0[0],s0[1],7,0,7);c.fill();c.strokeStyle='#000';c.lineWidth=2;c.stroke();const q=refPos(A1,fx.t);txt(s0[0],s0[1]+22,lv==='u8'?'Le tir part d’ici':`Le tir part d’ici : ${Math.hypot(q[0]-RPL,q[1]-RGZ)<12?'dans':'hors du'} cercle ?`.replace(/ : (dans|hors du) cercle \?/,' : dans le cercle ?'),'#FFD23F',16)}}
-  if(fx.k==='out'){const b=refBall(I,t);if(b){const x=b[0],l0=P(x-6,0,0),l1=P(x+6,0,0);if(l0&&l1){c.strokeStyle='#FFD23F';c.lineWidth=5;c.beginPath();c.moveTo(l0[0],l0[1]);c.lineTo(l1[0],l1[1]);c.stroke()}
-    const q=P(...b);if(q&&t>=fx.end){c.strokeStyle='#FFD23F';c.lineWidth=3;c.beginPath();c.arc(q[0],q[1],14,0,7);c.stroke();txt(q[0],q[1]-24,'DEHORS !','#FFD23F',19)}
-    if(I.v==='B'&&e>=0&&e<.9){const g=at(B1,fx.t,.4);if(g)txt(g[0],g[1]-28,'touchée par la crosse',`#fff`,15)}}}
+    c.strokeStyle='#fff';c.lineWidth=4;c.shadowColor='#fff';c.shadowBlur=8;c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();c.shadowBlur=0;
+    if(s0&&e>=0){c.fillStyle='#fff';c.beginPath();c.arc(s0[0],s0[1],6,0,7);c.fill();c.strokeStyle='#000';c.lineWidth=2;c.stroke();
+      if(ann){const q=refPos(A1,fx.t),inC=Math.hypot(q[0]-RPL,q[1]-RGZ)<12;txt(s0[0],s0[1]+22,inC?'Tir parti DANS le cercle':'Tir parti HORS du cercle',inC?'#7CFFB2':'#FF9DB4',17)}}}
+  if(fx.k==='fh'){c.globalAlpha=1;const sp=fx.spot,pts=[];for(let a=0;a<=36;a++){const an=a/36*Math.PI*2,q=P(sp[0]+Math.cos(an)*R5,0,sp[1]+Math.sin(an)*R5);if(q)pts.push(q)}
+    c.save();c.setLineDash([7,6]);c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.stroke();c.restore();const q0=P(sp[0],0,sp[1]);if(q0){c.fillStyle='#fff';c.beginPath();c.arc(q0[0],q0[1],4,0,7);c.fill();txt(q0[0],q0[1]+18,'5 m','#fff',14)}
+    if(I.k==='dist5'){const b=at(B1,fx.t,.4);flash(b)}
+    if(ann&&q0)txt(q0[0],q0[1]-50,I.k==='dist5'?'Défenseur à moins de 5 m !':I.k==='fh5'?'Coup franc trop près du cercle !':'5 m respectés : c’est bon',I.k==='fhok'?'#7CFFB2':'#FFD23F',17)}
+  if(fx.k==='out'){const last=I.v==='B'?B1:A1,g=at(last,fx.t,.15);flash(g);
+    if(ann){const b=refBall(I,t),q=b&&P(...b);if(q){c.strokeStyle='#FFD23F';c.lineWidth=3;c.beginPath();c.arc(q[0],q[1],14,0,7);c.stroke()}if(g&&e<1.4)txt(g[0],g[1]-34,`Dernière touche : ${I.v==='B'?'le défenseur':'l’attaquant'}`,'#FFD23F',16)}}
   c.restore();
-  /* réaction du joueur touché */
+  if(!ann)return;
+  /* réaction du joueur touché (seulement dans la correction) */
   if((fx.k==='stick'||fx.k==='back')&&e>.15&&e<1.7){const g=at(A1,t,1.55),h=hgt(A1,t);if(g)umpBubble(c,g[0],g[1]-h*.15,'Aïe !',.95)}
   if(fx.k==='danger'&&e>.1&&e<1.6){const g=at(B1,t,1.55);if(g)umpBubble(c,g[0],g[1]-8,'Ouh !',.95)}}
 function refReplay(){if(!RF||RF.ph==='watch'||!RF.inc)return;const I=RF.inc,ft=I.fx?I.fx.t:I.tI;RF.rp={t:Math.max(0,ft-1.8),end:Math.max(ft,I.tI)+1.2};refMsg('🔁 Revoir au ralenti')}
+/* ======================= RÈGLES REVUES : 5 mètres sur coup franc, coup franc d'attaque près du cercle, corner court ======================= */
+/* repères (unités du moteur, 1 m ≈ 0,84 u en largeur) : rayon du cercle 12,3 u ; 5 m ≈ 4,2 u */
+const R5=4.2,RCIR=12.3;
+const rgGoalDist=(s,x,y)=>Math.hypot(x-(s==='u'?EW:0),y-EGY);
+function rgPushOut(p,cx,cy,r){const d=Math.hypot(p.x-cx,p.y-cy);if(d>=r)return false;const ux=d>.01?(p.x-cx)/d:(cx>EW/2?-1:1),uy=d>.01?(p.y-cy)/d:0;p.x=clamp(cx+ux*r,.3,EW-.3);p.y=clamp(cy+uy*r,.5,EH-.5);return true}
+function rgTip(k,txt){S.rgTips=S.rgTips||{};if(S.rgTips[k])return;S.rgTips[k]=1;setTimeout(()=>toast(txt),500)}
+/* coup franc : le point est reculé à 5 m du cercle s'il est trop près, tout le monde à 5 m, et la balle doit faire 5 m avant d'entrer dans le cercle */
+const _engFoulR=engFoul;engFoul=function(M,a,ai,d,dj){const pc0=M.st&&M.st[a]?M.st[a].pc:0;const r=_engFoulR(M,a,ai,d,dj);
+  try{const E=M.eng;if(!E||M.pcx||(M.st&&M.st[a]&&M.st[a].pc>pc0)||!E.fh||E.fh.s!==a)return r;const c=E[a][ai],gx=a==='u'?EW:0;
+    if(rgGoalDist(a,c.x,c.y)<RCIR+R5){const dx=c.x-gx,dy=c.y-EGY,n=Math.hypot(dx,dy)||1;c.x=clamp(gx+dx/n*(RCIR+R5+.1),.5,EW-.5);c.y=clamp(EGY+dy/n*(RCIR+R5+.1),.5,EH-.5);c.vx=c.vy=0;
+      E.ball.x=c.x+(a==='u'?.7:-.7);E.ball.y=c.y+.3;if(!M.fast&&a==='u')rgTip('fhback','🏑 Règle : un coup franc d’attaque trop près du cercle se tire à 5 mètres du cercle, et tous les joueurs se mettent à 5 mètres.')}
+    ['u','o'].forEach(s=>E[s].forEach((p,i)=>{if(s===a&&i===ai)return;if(p.sin>0)return;if(s!==a||rgGoalDist(a,c.x,c.y)<RCIR+R5+3)rgPushOut(p,c.x,c.y,R5+.2)}));
+    if(rgGoalDist(a,c.x,c.y)<RCIR+R5+6)E.fh23={s:a,i:ai,x:c.x,y:c.y,t:GPN()};else E.fh23=null}catch(e){}
+  return r};
+const _engDuelsR=engDuels;engDuels=function(M,dt){const E=M.eng,B=E.ball,now=GPN();
+  try{/* adversaires tenus à 5 m pendant le coup franc */
+    if(E.fh&&now<E.fh.until){const o=E.fh.s==='u'?'o':'u';E[o].forEach(p=>{if(!(p.sin>0))rgPushOut(p,B.x,B.y,R5)})}
+    /* coup franc d'attaque : pas dans le cercle avant 5 m (ou une touche d'un autre joueur) */
+    const F=E.fh23;if(F){const own=B.own,moved=Math.hypot(B.x-F.x,B.y-F.y);
+      if(!own||own.s!==F.s||own.i!==F.i||moved>=R5||now-F.t>9000)E.fh23=null;
+      else{const c=E[F.s][F.i],gx=F.s==='u'?EW:0;if(rgPushOut(c,gx,EGY,RCIR+.4)){B.x=c.x+(F.s==='u'?.7:-.7);B.y=c.y+.3;const hero=F.s==='u'&&pilOn(M)&&F.i===pilHi(M);
+        if(hero&&!M.fast){if(!F.warned){F.warned=1;callout('5 MÈTRES AVANT LE CERCLE !','bad',true)}rgTip('fh5','🏑 Règle : sur un coup franc d’attaque, la balle doit d’abord faire 5 mètres (ou être touchée par un autre joueur) avant d’entrer dans le cercle. Fais une passe ou décale-toi !')}
+        else if(!hero)E.dec=Math.min(E.dec,.12)}}}}catch(e){}
+  return _engDuelsR(M,dt)};
+/* corner court : rappel des règles la première fois */
+const _pcxStartR=pcxStart;pcxStart=function(M,side){const r=_pcxStartR(M,side);if(!M.fast)rgTip('pc','🏑 Corner court : 4 défenseurs + le gardien derrière la ligne de fond, les autres derrière la ligne médiane. Les attaquants attendent hors du cercle. La balle doit SORTIR du cercle avant qu’on puisse tirer, et le premier tir frappé ne doit pas monter plus haut que la planche (46 cm).');return r};
 </script>
 <script type="text/plain" id="three-src">
 /**

@@ -64,5 +64,14 @@ async function page(w,h){const pg=await browser.newPage({viewport:{width:w,heigh
   await pg.evaluate(()=>{closeModal();RF=null;S.pilot=true;startMatch();closeModal()});await pg.waitForTimeout(2500);
   const f=await pg.evaluate(()=>{const v0=fpV();engFoul(ui.match,'o',1,'u',2);return [v0,fpV(),!!UMP.a&&UMP.a.until+UMP.b.until>performance.now()]});
   ok(f[1]<f[0]&&f[2],`fair-play baisse après une faute (${f[0]}→${f[1]}) et l’arbitre fait son geste`);ok(pg.errs.length===0,'arbitrage sans erreur '+(pg.errs[0]||''));await pg.close()}
+/* 10. règles : coup franc reculé à 5 m du cercle, adversaires à 5 m, corner court bien placé */
+{const pg=await page(390,844);await pg.evaluate(()=>{S.pilot=true;startMatch();closeModal()});await pg.waitForTimeout(2000);
+  const r=await pg.evaluate(()=>{const M=ui.match,E=M.eng,c=E.u[3],q=E.o[2];M.q=[];c.x=EW-13.6;c.y=EGY+1;q.x=EW-13;q.y=EGY+1.5;E.ball.own={s:'u',i:3};
+    try{engFoul(M,'u',3,'o',2)}catch(e){return 'ERR '+e}const d=Math.hypot(c.x-EW,c.y-EGY);const near=E.o.filter(p=>!(p.sin>0)&&Math.hypot(p.x-c.x,p.y-c.y)<4.1).length;
+    M.q=[];M.pcx=null;pcxStart(M,'att');const A=M.pcx,st=E.u[A.stp],ij=E.u[A.inj],att=E.u.filter((p,i)=>i>0&&i!==A.inj&&!(p.sin>0)).every(p=>Math.hypot(p.x-EW,p.y-EGY)>12.3);
+    return {d,near,stop:Math.hypot(st.x+.6-EW,st.y-EGY),inj:Math.abs(ij.y-EGY),att}});
+  ok(r.d>=16.4&&r.near===0,`coup franc près du cercle reculé à 5 m (${r.d&&r.d.toFixed(1)}) et adversaires à 5 m (${r.near} trop près)`);
+  ok(r.stop>12.3&&r.inj>=10&&r.att,`corner court : balle arrêtée hors du cercle (${r.stop&&r.stop.toFixed(1)}), relance à 10 m du poteau, attaquants hors du cercle`);
+  ok(pg.errs.length===0,'règles sans erreur '+(pg.errs[0]||''));await pg.close()}
 await browser.close();
 console.log(fails?`\n${fails} test(s) en échec`:'\nTous les tests passent ✔');process.exit(fails?1:0);
