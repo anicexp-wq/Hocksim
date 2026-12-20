@@ -276,6 +276,32 @@ document.addEventListener('click',e=>{
   else if(a==='refgest'){refGest(v)}
   else if(a==='refnext'){refNext()}
   else if(a==='complexe'){openComplex()}
+  else if(a==='ivans'){ivAnswer(v)}
+  else if(a==='ivskip'){ui.ivPend=null;closeModal()}
+  else if(a==='spopen'){openSponsors()}
+  else if(a==='spsign'){spSign(v)}
+  else if(a==='gkopen'){openGK()}
+  else if(a==='gkgo'){gkStart(v)}
+  else if(a==='inopen'){openIndoor()}
+  else if(a==='ingo'){inCreate();openIndoor()}
+  else if(a==='inplay'){inPlay()}
+  else if(a==='qzopen'){openQuiz()}
+  else if(a==='qzgo'){qzStart(v)}
+  else if(a==='qzans'){qzAns(v)}
+  else if(a==='qznext'){qzNext()}
+  else if(a==='rcopen'){openRealCard()}
+  else if(a==='rcsave'){rcSave()}
+  else if(a==='wuopen'){openWarmup()}
+  else if(a==='wugo'){wuStart()}
+  else if(a==='wupause'){if(WUS){WUS.pause=!WUS.pause;const b=$('#wup');if(b)b.textContent=WUS.pause?'▶️ Reprendre':'⏸ Pause'}}
+  else if(a==='wuskip'){if(WUS)WUS.t=0}
+  else if(a==='anopen'){openAnthem()}
+  else if(a==='anplay'){anAct('play')}
+  else if(a==='anclear'){anAct('clear')}
+  else if(a==='anpre'){anAct('pre',v)}
+  else if(a==='aninst'){anAct('inst',v)}
+  else if(a==='ansave'){anAct('save')}
+  else if(a==='anclose'){anAct('close')}
   else if(a==='tcplay'){tcAct('play',v)}
   else if(a==='tcnew'){tcAct('new')}
   else if(a==='tcmode'){tcAct('mode',v)}
@@ -344,7 +370,7 @@ document.addEventListener('click',e=>{
   else if(a==='resume'){closeModal();ui.pick=null;const M=ui.match;syncMatchTokens();if(M.shownMin===HALF&&!M.q.length)say(HALF,'C’est reparti pour la 2e mi-temps !','info');M.running=true;ui.timer=setTimeout(loop,700)}
   else if(a==='speed'){ui.spd=v;document.querySelectorAll('#speedSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v))}
   else if(a==='fast'){if(ui.match&&!ui.match.done)finishFast()}
-  else if(a==='endmatch'){SND.crowd(false);closeModal();ui.match=null;ui.tab=v;render();window.scrollTo(0,0)}
+  else if(a==='endmatch'){SND.crowd(false);closeModal();ui.match=null;ui.tab=v;render();window.scrollTo(0,0);try{ivAfterEnd()}catch(e){}}
   else if(a==='newseason'){
     (S.moves||[]).forEach(([id,nd])=>{const t=team(id);const up=nd<t.div;t.div=nd;if(id!==0){const k=up?3:-3;t.att+=k;t.def+=k;t.mid+=k;t.gk+=k}});S.moves=null;S.div=team(0).div;
     S.season++;S.round=0;S.fixtures=divFixtures();S.last=null;S.trained=false;S.trainMsg=null;try{carNewSeason()}catch(e){}try{fpS()}catch(e){}

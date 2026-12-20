@@ -46,7 +46,7 @@ const PCX_PLAYS=[{k:'frappe',ic:'💥',n:'Frappe directe',d:'Arrêt au sommet du
 function pcxCan(M){return pilOn(M)&&!isU8()&&!M.pcx&&pilHi(M)>=0}
 function pcxPick(E,s,ex){const sl=eSl(s);let b=-1,bs=1e9;E[s].forEach((p,i)=>{if(ex.includes(i)||(i===0&&!isU8())||p.sin>0)return;const r=sl[i][0],sc=r==='D'?0:r==='M'?1:2;if(sc<bs){bs=sc;b=i}});return b}
 function pcxStart(M,side){const E=M.eng,hi=pilHi(M);const X=side==='att'?(x=>EW-x):(x=>x),A=side==='att'?'u':'o',D=side==='att'?'o':'u',sd=R()<.5?1:-1;
-  const hit=side==='att'?hi:pcxPick(E,'o',[]),inj=pcxPick(E,A,[hit]),stp=pcxPick(E,A,[hit,inj]),dev=pcxPick(E,A,[hit,inj,stp]);
+  const hit=side==='att'?(hi>0&&E.u[hi]&&!(E.u[hi].sin>0)?hi:pcxPick(E,'u',[])):pcxPick(E,'o',[]),inj=pcxPick(E,A,[hit]),stp=pcxPick(E,A,[hit,inj]),dev=pcxPick(E,A,[hit,inj,stp]);
   const pc={side,ph:side==='att'?'choose':'set',t:0,sd,hit,inj,stp,dev,A,D,play:null,rush:[],st:GPN()};M.pcx=pc;E.ball.fl=null;
   E[A].forEach((p,i)=>{p.vx=p.vy=0;if(p.sin>0)return;if(i===0&&!isU8()){p.x=X(EW/2+4);p.y=EGY;return}const k=i%4;p.x=X(12.9);p.y=EGY+(k-1.5)*3.4});
   E[D].forEach((p,i)=>{p.vx=p.vy=0;if(p.sin>0)return;p.x=X(EW/2+1.5);p.y=6+i*(EH-12)/Math.max(1,E[D].length-1)});

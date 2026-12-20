@@ -46,8 +46,8 @@ function live3D(host,t,els,ball,roster,st){
   if(!L3.lite&&ui.match)drawCrowd(c,P,t,f,dt);else if(!L3.lite) for(let i=0;i<70;i++){const u=(i*37%70)/70,v=(i*53%13)/13,q=P(-6+u*(RPL+12),.6+v*4.8,RPW+7+v*6.5);if(q){c.fillStyle=`hsl(${i*47%360},45%,${58+(i%3)*8}%)`;c.beginPath();c.arc(q[0],q[1]+Math.sin(t/300+i)*.8,Math.max(1.2,.28*f/q[2]),0,7);c.fill()}}
   if(blur)c.filter='none';
   const turf=turfCol();
-  poly([[-10,0,-6],[RPL+10,0,-6],[RPL+10,0,RPW+6],[-10,0,RPW+6]],'#16457c');
-  for(let k=0;k<10;k++){const x0=RPL*k/10,x1=RPL*(k+1)/10;poly([[x0,0,0],[x1,0,0],[x1,0,RPW],[x0,0,RPW]],k%2?turf:'#18528F')}
+  poly([[-10,0,-6],[RPL+10,0,-6],[RPL+10,0,RPW+6],[-10,0,RPW+6]],(ui.match&&ui.match.indoor?'#3d4a5c':'#16457c'));
+  for(let k=0;k<10;k++){const x0=RPL*k/10,x1=RPL*(k+1)/10;poly([[x0,0,0],[x1,0,0],[x1,0,RPW],[x0,0,RPW]],k%2?turf:(ui.match&&ui.match.indoor?'#A97B48':'#18528F'))}
   line([[0,0,0],[RPL,0,0],[RPL,0,RPW],[0,0,RPW],[0,0,0]],2.5,'#fff');
   c.setLineDash([7,7]);line([[RPL/2,0,0],[RPL/2,0,RPW]],2,'rgba(255,255,255,.8)');c.setLineDash([]);
   [0,RPL].forEach(X=>{const d=X?-1:1,pts=[];if(!isU8()){for(let a=0;a<=24;a++){const an=-Math.PI/2+Math.PI*a/24;pts.push([X+d*Math.cos(an)*12,0,RGZ+Math.sin(an)*12])}line(pts,2.5,'#fff')}

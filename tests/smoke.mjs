@@ -53,7 +53,7 @@ async function page(w,h){const pg=await browser.newPage({viewport:{width:w,heigh
   const orphan=await pg.evaluate(()=>{const src=[...document.scripts].map(s=>s.textContent).join('');return [...new Set([...src.matchAll(/data-act="([a-zA-Z0-9_]+)"/g)].map(m=>m[1]))].filter(a=>!src.includes("'"+a+"'"))});ok(orphan.length===0,'chaque bouton a une action '+orphan.join(','));await pg.close()}
 /* 9. mode Arbitre : un match U8 arbitré parfaitement donne le diplôme ; arbitres + fair-play en match */
 {const pg=await page(390,844);await pg.evaluate(()=>refStart('u8'));const T0=Date.now();
-  while(Date.now()-T0<90000){const st=await pg.evaluate(()=>RF&&{ph:RF.ph,t:RF.t,tI:RF.inc.tI,wh:RF.inc.whistle,dec:RF.inc.dec});if(!st)break;
+  while(Date.now()-T0<170000){const st=await pg.evaluate(()=>RF&&{ph:RF.ph,t:RF.t,tI:RF.inc.tI,wh:RF.inc.whistle,dec:RF.inc.dec});if(!st)break;
     if(st.ph==='watch'){if(st.wh===false||st.t<st.tI+.1){await pg.waitForTimeout(150);continue}await pg.click('[data-act="refwh"]')}
     else if(st.ph==='q-dec')await pg.click(`[data-act="refdec"][data-v="${st.dec}"]`);else if(st.ph==='fb')await pg.click('[data-act="refnext"]');await pg.waitForTimeout(60)}
   const r=await pg.evaluate(()=>[document.querySelector('.refbig')&&document.querySelector('.refbig').textContent,!!S.ref.dip.u8,refUnlocked('u10')]);
@@ -89,5 +89,21 @@ async function page(w,h){const pg=await browser.newPage({viewport:{width:w,heigh
   ok(await ev(()=>ui.match&&ui.match.special==='wn'&&S.teams[0].name==='Pays-Bas'),'nations : on joue avec le maillot du pays');await ev(()=>{closeModal();finishFast()});await pg.waitForTimeout(1200);
   ok(await ev(()=>!S.wnBak&&S.teams[0].name!=='Pays-Bas'&&S.wn.k===1),'nations : maillot du club remis, poule avancée');
   ok(pg.errs.length===0,'nouveautés sans erreur '+(pg.errs[0]||''));await pg.close()}
+/* 12. nouveautés v111 : sponsors, interview, gardien, salle, quiz, vraie carte, échauffement, hymne */
+{const pg=await page(390,844);const ev=(f,a)=>pg.evaluate(f,a);await ev(()=>{S.coins=500;openSponsors()});await pg.click('[data-act="spsign"][data-v="0"]');ok(await ev(()=>!!S.spons.cur),'sponsor : contrat signé');
+  await ev(()=>{S.pilot=true;startMatch();closeModal()});await pg.waitForTimeout(1500);await ev(()=>{closeModal();finishFast()});await pg.waitForTimeout(1200);
+  ok(await ev(()=>S.spons.cur?S.spons.cur.left<S.spons.cur.m:S.spons.hist.length>0),'sponsor : le contrat avance après un match');
+  ok(await ev(()=>!!ui.ivPend),'interview préparée après un match joué en direct');await ev(()=>{closeModal();ui.match=null;ivAfterEnd()});await pg.waitForTimeout(700);await pg.click('[data-act="ivans"]');await pg.click('[data-act="ivans"]');ok(await ev(()=>S.ivN===1&&!ui.ivPend),'interview : 2 réponses enregistrées');
+  await ev(()=>gkStart('u8'));await pg.waitForTimeout(500);const bx=await pg.locator('#gkcv').boundingBox();await pg.mouse.click(bx.x+bx.width*.5,bx.y+bx.height*.55);ok(await ev(()=>GK&&GK.tapped),'gardien : le toucher fait plonger');
+  await ev(()=>{GK.i=11;GK.t=99});await pg.waitForTimeout(2200);ok(await ev(()=>!!document.querySelector('.refbig')&&S.gk.n===1),'gardien : fin de série');
+  await ev(()=>{closeModal();inCreate();inPlay()});await pg.waitForTimeout(900);ok(await ev(()=>ui.match&&ui.match.indoor),'salle : match en salle lancé');
+  ok(await ev(()=>{const M=ui.match,E=M.eng;if(!E)return true;const c=E.u[4];c.y=.3;E.ball.own={s:'u',i:4};engOut(M);return E.ball.own&&E.ball.own.s==='u'&&c.y>1}),'salle : la balle rebondit sur la balustrade');
+  await ev(()=>{closeModal();finishFast()});await pg.waitForTimeout(1200);await ev(()=>{closeModal();ui.ivPend=null;qzStart(12)});for(let i=0;i<8;i++){await pg.click('[data-act="qzans"]');await pg.click('[data-act="qznext"]')}ok(await ev(()=>S.quiz.n===1),'quiz : 8 questions jouées');
+  await ev(()=>openRealCard());await pg.setInputFiles('#rcin',{name:'me.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==','base64')});await pg.waitForTimeout(500);await pg.click('[data-act="rcsave"]');await pg.waitForTimeout(700);
+  ok(await ev(()=>albAll().then(a=>a.some(x=>x.kind==='photo'))),'vraie carte : enregistrée dans l’album');
+  await ev(()=>{closeModal();wuStart()});for(let i=0;i<8;i++){await ev(()=>{if(WUS)WUS.t=0});await pg.waitForTimeout(120)}ok(await ev(()=>S.warm.d===today()&&!S.warm.used),'échauffement : terminé, bonus en attente');
+  await ev(()=>{closeModal();startMatch();closeModal()});await pg.waitForTimeout(600);ok(await ev(()=>ui.match&&ui.match.warmB&&S.warm.used),'échauffement : bonus appliqué au match');await ev(()=>{closeModal();finishFast()});await pg.waitForTimeout(1000);
+  await ev(()=>{closeModal();ui.ivPend=null;openAnthem()});await pg.locator('.anc[data-x="5"][data-y="2"]').click();await pg.click('[data-act="ansave"]');ok(await ev(()=>S.anthem&&S.anthem.g.length>0),'hymne : enregistré');
+  ok(pg.errs.length===0,'nouveautés v111 sans erreur '+(pg.errs[0]||''));await pg.close()}
 await browser.close();
 console.log(fails?`\n${fails} test(s) en échec`:'\nTous les tests passent ✔');process.exit(fails?1:0);

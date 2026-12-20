@@ -40,7 +40,7 @@ function g3Init(){
   G3.outM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n transformed+=normalize(objectNormal)*0.022;')};
   G3.outHero=new T.MeshBasicMaterial({color:0xFFC928,side:T.BackSide});G3.outHero.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n transformed+=normalize(objectNormal)*0.045;')};
   g3World();return true}
-function g3Turf(){return turfCol()}
+function g3Turf(){return ui.match&&ui.match.indoor?'#B98A55':turfCol()}
 /* ---------- décor : terrain, buts, tribunes, club-house, projecteurs, arbres ---------- */
 function g3PitchTex(turf,u8){const S2=36;return g3Tex(Math.round(RPL*S2),Math.round(RPW*S2),(c,w,h)=>{
   const tc=new THREE.Color(turf),lt='#'+tc.clone().offsetHSL(0,0,.045).getHexString(),dk='#'+tc.clone().offsetHSL(0,0,-.045).getHexString();
@@ -88,6 +88,7 @@ function g3Stand(){const T=THREE,P=g3Prim(),b=new G3B(),club=S.teams[0].color,gr
   if(CL('clubhouse')>=3){b.add(P.cyl(.08,.08,5,5),g3MX(-11,10.2,-RPW/2),'#cccccc');b.add(P.box(.05,1.3,2.2),g3MX(-11,12,-(RPW/2+1.1)),club)}
   if(CL('buvette')>=1){b.add(P.box(3,2.2,2.4),g3MX(RPL+5,1.1,-(RPW+3.5)),'#F2A541');b.add(P.box(3.6,.3,3),g3MX(RPL+5,2.35,-(RPW+3.5)),'#E0182D')}
   if(CL('boutique')>=1){b.add(P.box(3,2.2,2.4),g3MX(-5,1.1,-(RPW+3.5)),club);b.add(P.box(3.6,.3,3),g3MX(-5,2.35,-(RPW+3.5)),'#2B3A4F')}
+  if(ui.match&&ui.match.indoor){[-.12,RPW+.12].forEach(z=>b.add(P.box(RPL,.4,.14),g3MX(RPL/2,.2,-z),'#B5793F'));b.add(P.box(RPL+30,16,.5),g3MX(RPL/2,8,-(RPW+22)),'#5a6a80');b.add(P.box(.5,16,RPW+50),g3MX(-22,8,-RPW/2),'#56657a');b.add(P.box(.5,16,RPW+50),g3MX(RPL+22,8,-RPW/2),'#56657a')}
   /* bancs de touche */
   [RPL/2-9,RPL/2+9].forEach(x=>{b.add(P.box(5,.08,1.2),g3MX(x,2.1,-(RPW+2.6)),'#cfd8e3');b.add(P.box(5,2.1,.08),g3MX(x,1.05,-(RPW+3.2)),'#cfd8e3');b.add(P.box(4.6,.45,.45),g3MX(x,.45,-(RPW+2.85)),'#3c4656')});
   /* projecteurs */
@@ -95,7 +96,7 @@ function g3Stand(){const T=THREE,P=g3Prim(),b=new G3B(),club=S.teams[0].color,gr
   const m=new T.Mesh(b.geo(false),G3.toon);
   /* panneaux pub + nom du club */
   const nm=S.teams[0].name.toUpperCase(),H=heroP&&heroP();
-  const adT=g3Tex(2048,64,(c,w,h)=>{const items=[['ALLEZ '+nm+' !',club,'#fff'],['HOCKEY JUNIOR','#111','#FFC928'],[H&&S.heroMode?'⭐ '+first(H).toUpperCase()+' ⭐':'FAIR-PLAY','#fff',club],['GO GO GO !','#1E9E68','#fff']];
+  const adT=g3Tex(2048,64,(c,w,h)=>{const items=[['ALLEZ '+nm+' !',club,'#fff'],['HOCKEY JUNIOR','#111','#FFC928'],[H&&S.heroMode?'⭐ '+first(H).toUpperCase()+' ⭐':'FAIR-PLAY','#fff',club],['GO GO GO !','#1E9E68','#fff']];if(typeof spName==='function'&&spName())items.splice(1,0,['💼 '+spName(),'#FFD23F','#111'],[spName(),'#111','#FFD23F']);
     const n=8;for(let i=0;i<n;i++){const it=items[i%items.length];c.fillStyle=it[1];c.fillRect(i*w/n,0,w/n,h);c.fillStyle=it[2];c.font='900 34px "Arial Black",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(it[0],i*w/n+w/n/2,h/2+2,w/n-16)}});
   const adM=new T.MeshBasicMaterial({map:adT});const ads=new T.Group();
   const a1=new T.Mesh(new T.PlaneGeometry(RPL+10,.75),adM);a1.position.set(RPL/2,.38,-(RPW+4.6));a1.rotation.y=0;ads.add(a1);
@@ -127,7 +128,7 @@ function g3CrowdTick(t,dt){const C=G3.crowd;if(!C)return;if(G3.q<2&&(G3.fr++)%2)
   C.bm.instanceMatrix.needsUpdate=true;C.hm.instanceMatrix.needsUpdate=true}
 function g3World(){const T=THREE,sc=G3.scene,u8=isU8(),M=ui.match,hr=new Date().getHours();
   while(sc.children.length)sc.remove(sc.children[0]);G3.figs={};
-  const night=!!(M&&(M.special==='euro'||M.special==='world'||M.special==='nat'||M.special==='boss'||M.wnBig))||hr>=18||hr<7||!!(S.club&&S.club.night&&typeof clubLvl==='function'&&clubLvl('lights')>=2);G3.night=night;G3.wKey=g3WKey();
+  const night=!!(M&&M.indoor)||!!(M&&(M.special==='euro'||M.special==='world'||M.special==='nat'||M.special==='boss'||M.wnBig))||hr>=18||hr<7||!!(S.club&&S.club.night&&typeof clubLvl==='function'&&clubLvl('lights')>=2);G3.night=night;G3.wKey=g3WKey();
   sc.fog=new T.Fog(night?0x0b1430:0xbcd8f0,140,420);
   sc.add(new T.HemisphereLight(night?0x8ea6d8:0xdff1ff,night?0x1c2a1c:0x4d6b3a,night?.9:1.15));
   const sun=new T.DirectionalLight(0xffffff,night?1.3:1.7);sun.position.set(RPL/2-18,30,14);sun.target.position.set(RPL/2,0,-RPW/2);sc.add(sun,sun.target);
@@ -151,7 +152,7 @@ function g3World(){const T=THREE,sc=G3.scene,u8=isU8(),M=ui.match,hr=new Date().
   G3.auraG=new T.CylinderGeometry(.55,.62,2.4,20,1,true);G3.auraG.translate(0,1.2,0);
   G3.auraT=g3Tex(4,64,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.6,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,.9)');c.fillStyle=g;c.fillRect(0,0,w,h)});
   G3.bench=null}
-function g3WKey(){return [JSON.stringify(S.club||{}),g3Big(),isU8(),g3Turf(),S.teams[0].name,S.teams[0].color,ui.match&&ui.match.opp&&ui.match.opp.color,ui.match&&ui.match.special,S.heroMode&&S.hero].join('|')}
+function g3WKey(){return [typeof spName==='function'&&spName(),!!(ui.match&&ui.match.indoor),JSON.stringify(S.club||{}),g3Big(),isU8(),g3Turf(),S.teams[0].name,S.teams[0].color,ui.match&&ui.match.opp&&ui.match.opp.color,ui.match&&ui.match.special,S.heroMode&&S.hero].join('|')}
 /* ---------- particules (étincelles, feux d'artifice, aura) ---------- */
 function g3PartsInit(){const T=THREE,N=700,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(N*3),3));g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(N*3),3));
   const obj=new T.Points(g,new T.PointsMaterial({size:.32,map:g3Dot(),vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));obj.frustumCulled=false;return {obj,N,list:[]}}
