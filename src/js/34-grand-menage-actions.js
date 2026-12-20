@@ -265,6 +265,19 @@ document.addEventListener('click',e=>{
   else if(a==='lookopen'){openLook()}
   else if(a==='carriere'){openCareer()}
   else if(a==='uqopen'){openUniq()}
+  else if(a==='refopen'){openRef()}
+  else if(a==='refgo'){refStart(v)}
+  else if(a==='reffiche'){refFiche(v)}
+  else if(a==='refdip'){refDiploma(v)}
+  else if(a==='refwh'){refWhistle('wh')}
+  else if(a==='refadv'){refWhistle('adv')}
+  else if(a==='refdec'){refDec(v)}
+  else if(a==='refcard'){refCard(v)}
+  else if(a==='refgest'){refGest(v)}
+  else if(a==='refnext'){refNext()}
+  else if(a==='fpopen'){openFairPlay()}
+  else if(a==='setump'){S.umpOff=v==='0';save();openSettings()}
+  else if(a==='setfp'){S.fpOff=v==='0';save();openSettings()}
   else if(a==='uqeq'){const [sl,id]=v.split('|');const U=uqS();if(id)U.eq[sl]=id;else delete U.eq[sl];save();L3.roster=null;openUniq()}
   else if(a==='carscene'){openCarScene(v,true)}
   else if(a==='carreplay'){openCareer()}
@@ -303,7 +316,7 @@ document.addEventListener('click',e=>{
   else if(a==='endmatch'){SND.crowd(false);closeModal();ui.match=null;ui.tab=v;render();window.scrollTo(0,0)}
   else if(a==='newseason'){
     (S.moves||[]).forEach(([id,nd])=>{const t=team(id);const up=nd<t.div;t.div=nd;if(id!==0){const k=up?3:-3;t.att+=k;t.def+=k;t.mid+=k;t.gk+=k}});S.moves=null;S.div=team(0).div;
-    S.season++;S.round=0;S.fixtures=divFixtures();S.last=null;S.trained=false;S.trainMsg=null;try{carNewSeason()}catch(e){}
+    S.season++;S.round=0;S.fixtures=divFixtures();S.last=null;S.trained=false;S.trainMsg=null;try{carNewSeason()}catch(e){}try{fpS()}catch(e){}
     S.players.forEach(p=>{const c=p.career||(p.career={goals:0,apps:0,mins:0,motm:0});c.goals+=p.goals;c.apps+=p.apps;c.mins+=p.mins;c.motm+=p.motm;
       p.goals=0;p.mins=0;p.apps=0;p.motm=0;p.hist=[];p.energy=100;p.base={att:p.att,def:p.def,vit:p.vit,tech:p.tech}});
     S.seasonDone=false;S.heroNotes=[];S.celebrate=false;S.unbeaten=0;

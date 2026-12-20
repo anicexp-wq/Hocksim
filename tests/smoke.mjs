@@ -46,10 +46,23 @@ async function page(w,h){const pg=await browser.newPage({viewport:{width:w,heigh
 /* 7. objets uniques : gagnés par exploit, équipés, visibles */
 {const pg=await page(390,844);const r=await pg.evaluate(()=>{uqAfterMatch({us:3,them:0,h:{ok:9,rec:6,g:3},played:{[S.hero]:1}},{h:{g:3},note:9},{id:S.hero});const H=heroP(),L=lookParts(figOf(H));return [Object.keys(S.uniq.own).sort().join(','),L.stickC,L.shoe]});
   ok(r[0]==='crCom,pEcl,wMur','objets uniques : 3 objets gagnés après un match exceptionnel');ok(r[1]==='#3DB8FF'&&r[2]==='#C6FF00','objets uniques : crosse et chaussures visibles sur le joueur');
-  await pg.evaluate(()=>openUniq());ok(await pg.evaluate(()=>document.querySelectorAll('.uqc').length===16),'objets uniques : page avec 16 objets');ok(pg.errs.length===0,'objets uniques sans erreur '+(pg.errs[0]||''));await pg.close()}
+  await pg.evaluate(()=>openUniq());ok(await pg.evaluate(()=>document.querySelectorAll('.uqc').length===UQ.length&&UQ.length===17),'objets uniques : page avec les 17 objets');ok(pg.errs.length===0,'objets uniques sans erreur '+(pg.errs[0]||''));await pg.close()}
 /* 8. les fenêtres se ferment avec la croix */
 {const pg=await page(390,844);for(const f of ['openCareer','openUniq']){await pg.evaluate(f=>window[f](),f);await pg.click('#modal .mx');ok(await pg.evaluate(()=>$('#modal').hidden),'la croix ferme '+f)}
   /* aucun bouton sans action */
   const orphan=await pg.evaluate(()=>{const src=[...document.scripts].map(s=>s.textContent).join('');return [...new Set([...src.matchAll(/data-act="([a-zA-Z0-9_]+)"/g)].map(m=>m[1]))].filter(a=>!src.includes("'"+a+"'"))});ok(orphan.length===0,'chaque bouton a une action '+orphan.join(','));await pg.close()}
+/* 9. mode Arbitre : un match U8 arbitré parfaitement donne le diplôme ; arbitres + fair-play en match */
+{const pg=await page(390,844);await pg.evaluate(()=>refStart('u8'));const T0=Date.now();
+  while(Date.now()-T0<90000){const st=await pg.evaluate(()=>RF&&{ph:RF.ph,t:RF.t,tI:RF.inc.tI,wh:RF.inc.whistle,dec:RF.inc.dec});if(!st)break;
+    if(st.ph==='watch'){if(st.wh===false||st.t<st.tI+.1){await pg.waitForTimeout(150);continue}await pg.click('[data-act="refwh"]')}
+    else if(st.ph==='q-dec')await pg.click(`[data-act="refdec"][data-v="${st.dec}"]`);else if(st.ph==='fb')await pg.click('[data-act="refnext"]');await pg.waitForTimeout(60)}
+  const r=await pg.evaluate(()=>[document.querySelector('.refbig')&&document.querySelector('.refbig').textContent,!!S.ref.dip.u8,refUnlocked('u10')]);
+  ok(r[0]==='100 %'&&r[1]&&r[2],'arbitre U8 : 100 %, diplôme, U10 débloqué ('+r[0]+')');
+  await pg.evaluate(()=>{S.ref.dip.u10={s:1,pct:80,d:'x'};refStart('u12');RF.inc=refMake('back2','u12');RF.t=RF.inc.tI+.1});await pg.click('[data-act="refwh"]');await pg.click('[data-act="refdec"][data-v="fhA"]');await pg.click('[data-act="refcard"][data-v="jaune"]');
+  const gi=await pg.evaluate(()=>{const ok=REF_GEST[RF.inc.dec];return RF.gopts.findIndex(g=>g[0]===ok[0]&&g[1]===ok[1])});await pg.click(`[data-act="refgest"][data-v="${gi}"]`);
+  ok(await pg.evaluate(()=>RF.res[0].pts===10),'arbitre U12 : sifflet, décision, carton jaune, geste = 10 pts');
+  await pg.evaluate(()=>{closeModal();RF=null;S.pilot=true;startMatch();closeModal()});await pg.waitForTimeout(2500);
+  const f=await pg.evaluate(()=>{const v0=fpV();engFoul(ui.match,'o',1,'u',2);return [v0,fpV(),!!UMP.a&&UMP.a.until+UMP.b.until>performance.now()]});
+  ok(f[1]<f[0]&&f[2],`fair-play baisse après une faute (${f[0]}→${f[1]}) et l’arbitre fait son geste`);ok(pg.errs.length===0,'arbitrage sans erreur '+(pg.errs[0]||''));await pg.close()}
 await browser.close();
 console.log(fails?`\n${fails} test(s) en échec`:'\nTous les tests passent ✔');process.exit(fails?1:0);
