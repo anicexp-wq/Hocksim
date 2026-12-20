@@ -275,6 +275,36 @@ document.addEventListener('click',e=>{
   else if(a==='refcard'){refCard(v)}
   else if(a==='refgest'){refGest(v)}
   else if(a==='refnext'){refNext()}
+  else if(a==='complexe'){openComplex()}
+  else if(a==='tcplay'){tcAct('play',v)}
+  else if(a==='tcnew'){tcAct('new')}
+  else if(a==='tcmode'){tcAct('mode',v)}
+  else if(a==='tcclear'){tcAct('clear')}
+  else if(a==='tcsave'){tcAct('save')}
+  else if(a==='famcup'){openFamCup()}
+  else if(a==='fcplay'){fcPlay(v)}
+  else if(a==='wnopen'){openNations()}
+  else if(a==='wnpick'){wnPick(v)}
+  else if(a==='wnplay'){wnPlay()}
+  else if(a==='wncont'){const f=ui.wnThen;ui.wnThen=null;closeModal();if(f)f();else openNations()}
+  else if(a==='albopen'){openAlbum()}
+  else if(a==='albsea'){openAlbum(+v)}
+  else if(a==='albfilt'){ALB.filt=v;openAlbum()}
+  else if(a==='albview'){albView(v)}
+  else if(a==='albfav'){albFav(v)}
+  else if(a==='albdel'){albDelete(v)}
+  else if(a==='albshare'){albShare(v)}
+  else if(a==='albposter'){albPoster()}
+  else if(a==='albpshare'){if(ALB.poster)albShareBlob(ALB.poster,'poster-saison.jpg')}
+  else if(a==='cbsel'){openComplex(v)}
+  else if(a==='cbup'){clubUp(v)}
+  else if(a==='cbnight'){clubS().night=v==='1';save();openComplex('lights')}
+  else if(a==='mascopen'){openMascot()}
+  else if(a==='mascadopt'){mascAct('adopt',v)}
+  else if(a==='maschug'){mascAct('hug')}
+  else if(a==='mascfeed'){mascAct('feed')}
+  else if(a==='mascdance'){mascAct('dance')}
+  else if(a==='mascname'){mascAct('name')}
   else if(a==='refreplay'){refReplay()}
   else if(a==='fpopen'){openFairPlay()}
   else if(a==='setump'){S.umpOff=v==='0';save();openSettings()}

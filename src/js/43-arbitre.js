@@ -255,7 +255,7 @@ function refFeedback(){const I=RF.inc,c=RF.cur,tot=Math.round((c.w+c.d+c.c+c.g)*
 function refNext(){if(!RF||RF.ph!=='fb')return;RF.i++;if(RF.i>=RF.L.nb)return refEnd();refNewInc()}
 function refEnd(){const F=refS(),lv=RF.lv,L=RF.L,pct=Math.round(RF.pts/(L.nb*10)*100),st=pct>=90?3:pct>=75?2:pct>=50?1:0,coins=5+st*10;
   F.n=(F.n||0)+1;if(F.best[lv]==null||pct>F.best[lv])F.best[lv]=pct;F.stars[lv]=Math.max(F.stars[lv]||0,st);S.coins=(S.coins||0)+coins;
-  let dipNew=false;if(pct>=L.pass&&!F.dip[lv]){F.dip[lv]={s:S.season||1,pct,d:new Date().toLocaleDateString('fr-BE')};dipNew=true;unlock('arbitre');if(lv==='u12'){unlock('siffletor');uqGive('sOr');const U=uqS();U.q=U.q.filter(x=>x!=='sOr')}}
+  let dipNew=false;if(pct>=L.pass&&!F.dip[lv]){F.dip[lv]={s:S.season||1,pct,d:new Date().toLocaleDateString('fr-BE')};dipNew=true;unlock('arbitre');try{albCard('🎓',`Diplôme d’arbitre ${L.n}`,`${pct} % de bonnes décisions`,'card')}catch(e){}if(lv==='u12'){unlock('siffletor');uqGive('sOr');const U=uqS();U.q=U.q.filter(x=>x!=='sOr')}}
   save();const res=RF.res,A=RF.A,B=RF.B;RF=null;const m=$('#modal');
   m.innerHTML=`<div class="box mid fit" role="dialog" aria-modal="true" aria-label="Résultat arbitrage"><button class="mx" data-act="refopen" aria-label="Fermer">✕</button>
    <h2>🏁 Fin du match ${esc(A.name)} – ${esc(B.name)}</h2><div class="refend"><div class="refbig">${pct} %</div><div class="refstars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>

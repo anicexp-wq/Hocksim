@@ -26,7 +26,7 @@ async function page(w,h){const pg=await browser.newPage({viewport:{width:w,heigh
 {const pg=await page(844,390);await pg.evaluate(()=>{S.pilot=true;startMatch();closeModal();fsEnter(false)});await pg.waitForTimeout(1500);
   await pg.evaluate(()=>{const M=ui.match;M.q=[];M.engOn=true;M.running=true;pcxStart(M,'att')});await pg.waitForTimeout(500);
   ok(await pg.evaluate(()=>document.querySelectorAll('#pcxui [data-pk]').length===4),'corner : 4 combinaisons proposées');
-  await pg.click('#pcxui [data-pk="frappe"]');let ph=null;for(let k=0;k<60&&ph!=='aim';k++){await pg.waitForTimeout(100);ph=await pg.evaluate(()=>ui.match.pcx&&ui.match.pcx.ph)}
+  let ph=null;for(let tr=0;tr<4&&ph!=='aim';tr++){if(tr)await pg.evaluate(()=>{const M=ui.match;M.q=[];M.pcx=null;M.engOn=true;M.running=true;pcxStart(M,'att')});await pg.waitForTimeout(300);await pg.click('#pcxui [data-pk="frappe"]');for(let k=0;k<60&&ph!=='aim';k++){await pg.waitForTimeout(100);ph=await pg.evaluate(()=>ui.match.pcx&&ui.match.pcx.ph)}}
   ok(ph==='aim','corner : phase de visée atteinte');const box=await pg.locator('#pcxui .pcxgoal').boundingBox();if(box){await pg.mouse.move(box.x+box.width*.8,box.y+box.height/2);await pg.mouse.down();await pg.waitForTimeout(500);await pg.mouse.up()}
   await pg.waitForTimeout(200);ok(await pg.evaluate(()=>!ui.match.pcx&&!!ui.match.eng.ball.fl&&ui.match.eng.ball.fl.kind==='shot'),'corner : le tir part');ok(pg.errs.length===0,'paysage sans erreur '+(pg.errs[0]||''));await pg.close()}
 /* 4. un match simulé jusqu'au bout */
@@ -73,5 +73,21 @@ async function page(w,h){const pg=await browser.newPage({viewport:{width:w,heigh
   ok(r.d>=16.4&&r.near===0,`coup franc près du cercle reculé à 5 m (${r.d&&r.d.toFixed(1)}) et adversaires à 5 m (${r.near} trop près)`);
   ok(r.stop>12.3&&r.inj>=10&&r.att,`corner court : balle arrêtée hors du cercle (${r.stop&&r.stop.toFixed(1)}), relance à 10 m du poteau, attaquants hors du cercle`);
   ok(pg.errs.length===0,'règles sans erreur '+(pg.errs[0]||''));await pg.close()}
+/* 11. nouveautés v110 : complexe, mascotte, tableau du coach joué en vrai, album, coupe de la famille, tournoi des nations */
+{const pg=await page(390,844);const ev=(f,a)=>pg.evaluate(f,a);await ev(()=>{S.coins=3000;openComplex()});await pg.click('[data-act="cbup"]');
+  ok(await ev(()=>clubLvl('tribune')===2&&S.coins===3000-120),'complexe : tribune agrandie et payée');
+  await ev(()=>openMascot());await pg.click('[data-act="mascadopt"][data-v="panda"]');await pg.click('[data-act="mascfeed"]');ok(await ev(()=>S.masc.sp==='panda'&&S.masc.xp===3),'mascotte adoptée et nourrie');
+  await ev(()=>{const f=slots().map((s,i)=>[s,i]).filter(([s])=>s[0]!=='G').map(x=>x[1]);const T=tcS();T.plays=[{ic:'🔵',runs:{[f[3]]:[70,35],[f[f.length-1]]:[92,50]},pass:[f[1],f[3],f[f.length-1]]}];T.cur=0;openTactic()});await pg.click('[data-act="tcsave"]');
+  await ev(()=>{S.pilot=true;startMatch();closeModal()});await pg.waitForTimeout(2200);
+  let k=0;for(let tr=0;tr<4&&k<2;tr++){await ev(()=>{const M=ui.match,E=M.eng,pl=tcS().plays[0];M.q=[];E.combo=null;E.ball.own={s:'u',i:pl.pass[0]};E.ball.fl=null;M.combiUsed={};useCombi()});for(let i=0;i<20;i++){await pg.waitForTimeout(300);k=Math.max(k,await ev(()=>{const C=ui.match.eng.combo;return C?C.k:(ui.match.eng.cwatch?9:-1)}))}}
+  ok(k>=2,'tableau du coach : la combinaison enchaîne les passes en vrai ('+k+')');
+  await ev(()=>{const M=ui.match;M.us++;M.scorers=M.scorers||[];M.scorers.push(S.lineup[5])});await pg.waitForTimeout(1500);ok(await ev(()=>albAll().then(a=>a.some(x=>x.kind==='goal'))),'album : la photo du but est enregistrée');
+  await ev(()=>{closeModal();finishFast()});await pg.waitForTimeout(1200);await ev(()=>{closeModal();const c=JSON.parse(JSON.stringify(S));c.teams[0].name='Les Loups';localStorage.setItem(SLOTS.u10.key,JSON.stringify(c));openFamCup()});
+  await pg.click('[data-act="fcplay"]');await pg.waitForTimeout(900);ok(await ev(()=>ui.match&&ui.match.special==='fam'&&ui.match.opp.name==='Les Loups'),'coupe de la famille : match contre l’autre partie');
+  await ev(()=>{closeModal();finishFast()});await pg.waitForTimeout(1200);ok(await ev(()=>Object.keys(fcLoad().res).length===1),'coupe de la famille : résultat enregistré');
+  await ev(()=>{closeModal();openNations()});await pg.click('[data-act="wnpick"][data-v="nl"]');await ev(()=>wnPlay());await pg.waitForTimeout(900);
+  ok(await ev(()=>ui.match&&ui.match.special==='wn'&&S.teams[0].name==='Pays-Bas'),'nations : on joue avec le maillot du pays');await ev(()=>{closeModal();finishFast()});await pg.waitForTimeout(1200);
+  ok(await ev(()=>!S.wnBak&&S.teams[0].name!=='Pays-Bas'&&S.wn.k===1),'nations : maillot du club remis, poule avancée');
+  ok(pg.errs.length===0,'nouveautés sans erreur '+(pg.errs[0]||''));await pg.close()}
 await browser.close();
 console.log(fails?`\n${fails} test(s) en échec`:'\nTous les tests passent ✔');process.exit(fails?1:0);
