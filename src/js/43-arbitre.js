@@ -141,7 +141,7 @@ function refHud(){const n=$('#refn'),s=$('#refsc');if(n)n.textContent=`Action ${
 function refMsg(t){const e=$('#refmsg');if(!e)return;e.textContent=t;e.style.opacity=1;RF.msgT=performance.now()}
 function refNewInc(){const k=RF.list[RF.i];RF.inc=refMake(k,RF.lv);RF.t=-0.9;RF.ph='watch';RF.wh=null;RF.cur={w:0,d:0,c:0,g:0,lines:[],dec:null};RF.ug=null;RF.react=null;refHud();refMsg(`👀 Action ${RF.i+1} : observe bien !`);refPanelWatch()}
 function refPanelWatch(){const p=$('#refp');if(!p)return;p.innerHTML=`<div class="refbtns"><button class="btn refwh" data-act="refwh">📣 SIFFLER</button>${RF.lv!=='u8'?'<button class="btn refadv" data-act="refadv">👐 AVANTAGE</button>':''}</div>
-  <p class="hint" style="margin:6px 0 0">Siffle dès que tu vois une faute, un but ou une sortie.${RF.lv!=='u8'?' Faute mais l’équipe garde la balle et attaque ? « Avantage » !':''} Si c’est propre : ne touche à rien, laisse jouer.</p>`}
+  <p class="hint" style="margin:6px 0 0">Siffle dès que tu vois une faute, un but ou une sortie.${RF.lv!=='u8'?' Faute mais l’équipe garde la balle et attaque ? « Avantage » !':''} Si c’est propre : ne touche à rien, laisse jouer. Au moment du duel, le jeu passe au ralenti : regarde bien les deux joueurs entourés 👀.</p>`}
 /* ---------- fabrication d'une action ---------- */
 function refMake(k,lv){const p=2.6+R()*1.2,I={k,tI:p,acts:{},ball:[],cue:null,whistle:true,dec:null,card:null,warn:null,v:null},zc=12+R()*22;
   const ac=(id,team,num,kf,o)=>{I.acts[id]={id,team,num,kf,...(o||{})}};
@@ -187,7 +187,10 @@ function refMake(k,lv){const p=2.6+R()*1.2,I={k,tI:p,acts:{},ball:[],cue:null,wh
       I.ball.push({t0:0,t1:p-.45,att:'A1'},{t0:p-.45,t1:p,to:[xm+3.6,1.3,zm+.3]},{t0:p,t1:p+.7,to:[xm+2.2,0,zm+1.8]});I.cue={t:p,id:'B1',ic:'⚠️',h:1.4};I.dec='fhB';
       I.expl=`L’attaquant a levé la balle fort, droit sur un joueur : c’est dangereux ! Faute de ${RF.A.name}, coup franc pour ${RF.B.name}.`;break}}
   sup(xm,zm);return refFin(I)}
-function refFin(I){if(I.whistle===true&&!I.dec)I.dec='fhA';return I}
+function refFin(I){if(I.whistle===true&&!I.dec)I.dec='fhA';const k=I.k,cu=I.cue,A1=I.acts.A1;
+  if(k==='clean')I.fx={k:'clean',t:I.tI};else if(cu&&cu.ic==='🦶')I.fx={k:'foot',who:cu.id,t:cu.t};else if(k==='back'||k==='back2'||k==='goalfoul')I.fx={k:'back',t:I.tI};
+  else if(k==='stick'||k==='adv'||k==='circle')I.fx={k:'stick',t:I.tI};else if(k==='goal'||k==='nogoal')I.fx={k:'shot',t:A1.shoot,end:I.tI};
+  else if(k==='out')I.fx={k:'out',t:I.tI-.5,end:I.tI};else if(k==='dangerous')I.fx={k:'danger',t:A1.shoot,end:I.tI};else I.fx={k:'none',t:I.tI};return I}
 /* ---------- positions au temps t ---------- */
 function refPos(a,t){const K=a.kf;if(t<=K[0][0])return [K[0][1],K[0][2]];for(let i=1;i<K.length;i++){if(t<=K[i][0]){const k=(t-K[i-1][0])/Math.max(.001,K[i][0]-K[i-1][0]);return [K[i-1][1]+(K[i][1]-K[i-1][1])*k,K[i-1][2]+(K[i][2]-K[i-1][2])*k]}}const L=K[K.length-1];return [L[1],L[2]]}
 function refBall(I,t){let pos=null;for(const s of I.ball){if(t<s.t0)break;const st=pos||refBallAt(I,s,s.t0);if(s.att){const a=I.acts[s.att],q=refPos(a,Math.min(t,s.t1)),q2=refPos(a,Math.min(t,s.t1)+.1);let dx=q2[0]-q[0],dz=q2[1]-q[1];const n=Math.hypot(dx,dz);if(n<.01){dx=a.team==='A'?1:-1;dz=0}else{dx/=n;dz/=n}pos=[q[0]+dx*.7,.05,q[1]+dz*.7+.25]}
@@ -196,7 +199,7 @@ function refBall(I,t){let pos=null;for(const s of I.ball){if(t<s.t0)break;const 
 function refBallAt(I,s,t){const i=I.ball.indexOf(s);if(i<=0)return [30,.05,22];const pr=I.ball[i-1];const sv=I.ball.slice(0,i);return refBall({...I,ball:sv},Math.min(t,pr.t1))||[30,.05,22]}
 /* ---------- boucle ---------- */
 function refStep(ts){const cv=$('#refcv');if(!cv){RF=null;return false}const dt=Math.min(.05,(ts-RF.last)/1000);RF.last=ts;
-  if(RF.ph==='watch'||RF.ph==='fb')RF.t+=dt;if(RF.ph==='watch')refCheckTime();
+  if(RF.rp){RF.rp.t+=dt*.3;if(RF.rp.t>RF.rp.end)RF.rp=null}else if(RF.ph==='watch'||RF.ph==='fb'){const I=RF.inc,ft=I.fx?I.fx.t:I.tI,sl=RF.ph==='watch'&&RF.t>ft-.7&&RF.t<I.tI+.45?.33:1;RF.t+=dt*sl}if(RF.ph==='watch')refCheckTime();
   const e=$('#refmsg');if(e&&performance.now()-RF.msgT>1500)e.style.opacity=0;
   try{refDraw(cv,ts,dt)}catch(er){console.warn(er)}}
 function refCheckTime(){const I=RF.inc,W=RF.L.win;if(RF.t<=I.tI+W)return;const c=RF.cur;
@@ -215,14 +218,14 @@ function refWhistle(kind){if(!RF||RF.ph!=='watch')return;const I=RF.inc,t=RF.t,W
   const quick=t-I.tI<W*.6;c.w=u8?(quick?5:4):(quick?4:3);c.lines.push(['ok',quick?'Bien sifflé, et vite !':'Bien sifflé !']);RF.ph='q-dec';refAskDec()}
 const refDecLbl=v=>({fhA:`Coup franc pour ${RF.A.name}`,fhB:`Coup franc pour ${RF.B.name}`,pc:`Corner court pour ${RF.A.name}`,ps:`Penalty stroke pour ${RF.A.name}`,goal:`But pour ${RF.A.name} !`,nogoal:`Pas de but : coup franc pour ${RF.B.name}`,outA:`Remise en jeu pour ${RF.A.name}`,outB:`Remise en jeu pour ${RF.B.name}`,adv:'Avantage',clean:'On laisse jouer'})[v]||v;
 function refAskDec(){const I=RF.inc,ok=REF_DECS[RF.lv],n=RF.lv==='u8'?3:4;let o=[I.dec];for(const x of REF_CONF[I.dec].concat(shuffle(ok.slice())))if(o.length<n&&ok.includes(x)&&!o.includes(x))o.push(x);o=shuffle(o);
-  $('#refp').innerHTML=`<p class="refq">📣 Tu as sifflé. Quelle décision ?</p><div class="refch">${o.map(v=>`<button class="btn" data-act="refdec" data-v="${v}">${esc(refDecLbl(v))}</button>`).join('')}</div>`}
+  $('#refp').innerHTML=`<button class="btn sm refrp" data-act="refreplay">🔁 Revoir au ralenti</button><p class="refq">📣 Tu as sifflé. Quelle décision ?</p><div class="refch">${o.map(v=>`<button class="btn" data-act="refdec" data-v="${v}">${esc(refDecLbl(v))}</button>`).join('')}</div>`}
 const refFoulDec=d=>['fhA','fhB','pc','ps'].includes(d);
 function refBudget(){const u8=RF.lv==='u8',f=refFoulDec(RF.inc.dec);return u8?{d:5,c:0,g:0}:f?{d:3,c:1.5,g:1.5}:{d:4,c:0,g:2}}
 function refDec(v){if(!RF||RF.ph!=='q-dec')return;const I=RF.inc,c=RF.cur,B=refBudget();c.dec=I.dec;
   if(v===I.dec){c.d=B.d;c.lines.push(['ok',`Bonne décision : ${refDecLbl(v)}.`])}else c.lines.push(['ko',`Ce n’était pas « ${refDecLbl(v)} » mais « ${refDecLbl(I.dec)} ».`]);
   if(RF.lv==='u8')return refFeedback();if(B.c){RF.ph='q-card';return refAskCard()}RF.ph='q-gest';refAskGest()}
 function refAskCard(){const L=RF.lv==='u12'?['none','vert','jaune','rouge']:['none','vert','jaune'],lb={none:'Pas de carton',vert:'🟩 Vert (2 min)',jaune:'🟨 Jaune (5 min)',rouge:'🟥 Rouge'};
-  $('#refp').innerHTML=`<p class="refq">${RF.inc.warn?'⚠️ Ce défenseur a déjà un carton vert… ':''}Faut-il un carton ?</p><div class="refch">${L.map(v=>`<button class="btn" data-act="refcard" data-v="${v}">${lb[v]}</button>`).join('')}</div>`}
+  $('#refp').innerHTML=`<button class="btn sm refrp" data-act="refreplay">🔁 Revoir au ralenti</button><p class="refq">${RF.inc.warn?'⚠️ Ce défenseur a déjà un carton vert… ':''}Faut-il un carton ?</p><div class="refch">${L.map(v=>`<button class="btn" data-act="refcard" data-v="${v}">${lb[v]}</button>`).join('')}</div>`}
 function refCard(v){if(!RF||RF.ph!=='q-card')return;const I=RF.inc,c=RF.cur,B=refBudget(),acc=I.card||['none'];
   if(acc.includes(v)){c.c=B.c;c.lines.push(['ok',v==='none'?'Pas de carton : juste, la faute n’était pas dangereuse.':`Carton ${v} : bien vu !`])}
   else c.lines.push(['ko',acc[0]==='none'?`Pas besoin de carton ici${v==='rouge'?' : le rouge, c’est pour les fautes très graves.':' : la faute n’était pas dangereuse.'}`:`Il fallait un carton ${acc[acc.length-1]}.`]);
@@ -230,7 +233,7 @@ function refCard(v){if(!RF||RF.ph!=='q-card')return;const I=RF.inc,c=RF.cur,B=re
 function refAskGest(){const I=RF.inc,ok=REF_GEST[I.dec],all=[['fh',1],['fh',-1],['pc',1],['goal',-1],['ps',1],['adv',1]].filter(g=>!(g[0]===ok[0]&&g[1]===ok[1]));
   const near={fh:[['fh',-ok[1]],['adv',ok[1]]],pc:[['goal',-1],['fh',1]],goal:[['pc',1],['fh',-1]],ps:[['pc',1],['adv',1]]}[ok[0]]||shuffle(all).slice(0,2);
   RF.gopts=shuffle([ok,...near.slice(0,2)]);
-  $('#refp').innerHTML=`<p class="refq">🙋 Montre le bon geste pour « ${esc(refDecLbl(I.dec))} » :</p><div class="refg">${RF.gopts.map((g,i)=>`<button class="refgb" data-act="refgest" data-v="${i}" aria-label="geste ${i+1}"><canvas data-g="${g[0]}" data-d="${g[1]}" width="84" height="100"></canvas></button>`).join('')}</div><p class="hint" style="margin:4px 0 0">Le but que ${esc(RF.A.name)} attaque est à droite.</p>`;
+  $('#refp').innerHTML=`<button class="btn sm refrp" data-act="refreplay">🔁 Revoir au ralenti</button><p class="refq">🙋 Montre le bon geste pour « ${esc(refDecLbl(I.dec))} » :</p><div class="refg">${RF.gopts.map((g,i)=>`<button class="refgb" data-act="refgest" data-v="${i}" aria-label="geste ${i+1}"><canvas data-g="${g[0]}" data-d="${g[1]}" width="84" height="100"></canvas></button>`).join('')}</div><p class="hint" style="margin:4px 0 0">Le but que ${esc(RF.A.name)} attaque est à droite.</p>`;
   refGestCanvases($('#refp'))}
 function refGest(i){if(!RF||RF.ph!=='q-gest')return;const I=RF.inc,c=RF.cur,B=refBudget(),ok=REF_GEST[I.dec],g=RF.gopts[+i];
   if(g&&g[0]===ok[0]&&g[1]===ok[1]){c.g=B.g;c.lines.push(['ok','Bon geste !'])}else c.lines.push(['ko','Pas ce geste-là : regarde l’arbitre sur le terrain.']);refFeedback()}
@@ -238,7 +241,7 @@ function refFeedback(){const I=RF.inc,c=RF.cur,tot=Math.round((c.w+c.d+c.c+c.g)*
   const show=c.dec||I.dec||(I.whistle==='adv'?'adv':'clean');RF.ug=REF_GEST[show]||['play',1];if(RF.cardShown&&refFoulDec(show)){RF.ugCard=RF.cardShown}else RF.ugCard=null;RF.cardShown=null;
   RF.react={t:RF.t,ok:tot>=7};refHud();if(tot>=7)SND.ok();else SND.ko();
   const last=RF.i+1>=RF.L.nb,gx=GEST[RF.ug[0]]||'';
-  $('#refp').innerHTML=`<div class="reffb"><div class="refpts ${tot>=7?'ok':tot>=4?'mid':'ko'}">${tot>=7?'✅':tot>=4?'🟠':'❌'} +${tot} pts</div>${c.lines.map(([k,t])=>`<p class="l">${k==='ok'?'✅':k==='mid'?'🟠':'❌'} ${esc(t)}</p>`).join('')}
+  $('#refp').innerHTML=`<button class="btn sm refrp" data-act="refreplay">🔁 Revoir au ralenti</button><div class="reffb"><div class="refpts ${tot>=7?'ok':tot>=4?'mid':'ko'}">${tot>=7?'✅':tot>=4?'🟠':'❌'} +${tot} pts</div>${c.lines.map(([k,t])=>`<p class="l">${k==='ok'?'✅':k==='mid'?'🟠':'❌'} ${esc(t)}</p>`).join('')}
    <p class="ex">📘 ${esc(I.expl||'')}</p>${gx&&show!=='clean'?`<p class="hint" style="margin:0 0 6px">🙋 Le geste : ${esc(gx)}.</p>`:''}<button class="btn go" data-act="refnext" style="width:100%">${last?'🏁 Voir mon résultat':'Action suivante ➡️'}</button></div>`}
 function refNext(){if(!RF||RF.ph!=='fb')return;RF.i++;if(RF.i>=RF.L.nb)return refEnd();refNewInc()}
 function refEnd(){const F=refS(),lv=RF.lv,L=RF.L,pct=Math.round(RF.pts/(L.nb*10)*100),st=pct>=90?3:pct>=75?2:pct>=50?1:0,coins=5+st*10;
@@ -261,9 +264,11 @@ function refDiploma(lv){const F=refS(),D=F.dip[lv],L=REF_LV[lv];if(!D)return ope
 /* ---------- dessin de la scène ---------- */
 function refDraw(cv,ts,dt){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.max(100,Math.round(r.width)),H=Math.max(100,Math.round(r.height));
   if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
-  const I=RF.inc,t=Math.max(0,RF.t),bp=refBall(I,t)||[30,.05,22];
-  const cm=RF.cam,k=Math.min(1,dt*2.2);cm.x+=(clamp(bp[0]+2,16,48.5)-cm.x)*k;cm.z+=(clamp(bp[2],9,37)-cm.z)*k;
-  const por=W<H*1.15,vis=por?12.5:21,C=[cm.x,12,cm.z-14],T=[cm.x,0,cm.z+1.5],ddx=T[0]-C[0],ddz=T[2]-C[2],hd=Math.hypot(ddx,ddz),th=Math.atan2(ddx,ddz),ph=Math.atan2(C[1]-T[1],hd),dist=Math.hypot(hd,C[1]-T[1]),f=W*dist/vis;
+  const I=RF.inc,t=Math.max(0,RF.rp?RF.rp.t:RF.t),bp=refBall(I,t)||[30,.05,22],fx=I.fx||{k:'none',t:I.tI},duel=['clean','foot','stick','back','danger'].includes(fx.k);
+  const zk=clamp((t-fx.t+1.7)/1.2,0,1),zs=zk*zk*(3-2*zk);let fxp=bp[0],fzp=bp[2];
+  if(duel){const a=refPos(I.acts.A1,t),b=refPos(I.acts.B1,t);fxp=(a[0]+b[0])/2;fzp=(a[1]+b[1])/2}else if(fx.k==='shot'){const a=refPos(I.acts.A1,Math.min(t,fx.t));fxp=(a[0]+Math.max(bp[0],a[0]+4))/2;fzp=(a[1]+bp[2])/2}
+  const cm=RF.cam,k=Math.min(1,dt*(zs>0?4:2.2)),tx=bp[0]+(fxp-bp[0])*zs+2*(1-zs),tz=bp[2]+(fzp-bp[2])*zs;cm.x+=(clamp(tx,16,50)-cm.x)*k;cm.z+=(clamp(tz,6,39)-cm.z)*k;
+  const por=W<H*1.15,vis=(por?12.5:21)*(1-(duel?.45:fx.k==='out'?.3:fx.k==='shot'?(por?-.45:-.1):.1)*zs),C=[cm.x,12,cm.z-14],T=[cm.x,0,cm.z+1.5],ddx=T[0]-C[0],ddz=T[2]-C[2],hd=Math.hypot(ddx,ddz),th=Math.atan2(ddx,ddz),ph=Math.atan2(C[1]-T[1],hd),dist=Math.hypot(hd,C[1]-T[1]),f=W*dist/vis;
   const s1=Math.sin(th),c1=Math.cos(th),s2=Math.sin(ph),c2=Math.cos(ph);
   const P=(X,Y,Z)=>{const ex=X-C[0],ey=Y-C[1],ez=Z-C[2],cx=ex*c1-ez*s1,cz=ex*s1+ez*c1,v1=ey*c2+cz*s2,v2=cz*c2-ey*s2;if(v2<.4)return null;return [W/2+cx*f/v2,H*.42-v1*f/v2,v2]};
   const poly=(pts,col)=>{const q=pts.map(p=>P(...p));if(q.some(x=>!x))return;c.fillStyle=col;c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill()};
@@ -289,8 +294,9 @@ function refDraw(cv,ts,dt){const r=cv.getBoundingClientRect(),dpr=Math.min(2,dev
     if(im&&im.complete&&im.naturalWidth){c.save();c.translate(it.g[0],it.g[1]);c.rotate(ang*(flip?-1:1));c.drawImage(im._c||im,-w/2,-hp,w,hp);c.restore()}
     if(I.warn===a.id){c.fillStyle='#22C27A';c.strokeStyle='#000';c.lineWidth=1.5;c.beginPath();c.roundRect(it.g[0]+w*.35,it.g[1]-hp-4,9,12,2);c.fill();c.stroke()}
     if(RF.react&&RF.ph==='fb'&&a.id===(RF.react.ok?'A1':'B1')&&t-RF.react.t<2.4)umpBubble(c,it.g[0],it.g[1]-hp-6,RF.react.ok?'👍 Merci arbitre !':'😠 Arbitre ?!',.9)});
-  /* indice visuel au moment du contact */
-  const cu=I.cue;if(cu&&t>=cu.t&&t<cu.t+(RF.lv==='u12'?.5:.9)){const a=I.acts[cu.id],q=refPos(a,cu.t),g=P(q[0]+(a.team==='A'?.4:-.4),cu.h,q[1]);if(g){const k=(t-cu.t)/.9,s=1+k*.6;c.save();c.globalAlpha=1-k*.6;c.fillStyle='#fff';c.strokeStyle='#FFC928';c.lineWidth=2.5;c.beginPath();for(let i=0;i<10;i++){const an=i*Math.PI/5,rr=(i%2?7:15)*s;c[i?'lineTo':'moveTo'](g[0]+Math.cos(an)*rr,g[1]+Math.sin(an)*rr)}c.closePath();c.fill();c.stroke();c.font='18px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(cu.ic,g[0],g[1]);c.restore()}}
+  /* projecteur sur le duel + contact dessiné bien visible */
+  try{refFx(c,P,I,t,fx,zs,duel,W,H)}catch(er){console.warn(er)}
+  if(RF.rp){c.save();c.font='900 16px "Baloo 2",sans-serif';c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=4;c.textAlign='right';c.strokeText('🔁 RALENTI',W-10,24);c.fillText('🔁 RALENTI',W-10,24);c.restore()}
   /* ton arbitre, en grand dans le coin : il montre le geste */
   const uh=Math.min(H*(por?.3:.44),W*.4,140),ux=uh*.42+8,uy=H-6;c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.roundRect(4,uy-uh*1.12,uh*.84+8,uh*1.12,14);c.fill();
   const g=RF.ug||(RF.ph==='watch'?['idle',1]:['whistle',1]);umpFig(c,ux,uy-2,uh,RF.ph==='fb'&&RF.ugCard&&t%2.4<1.1?'card':g[0],g[1],ts,{card:RF.ugCard});
@@ -304,3 +310,35 @@ FEAT.push({k:'arbitre',h:'match',ic:'🧑‍⚖️',n:'Mode Arbitre',d:'À toi l
 const _openSettingsU=openSettings;openSettings=function(){_openSettingsU();const L=document.querySelector('#modal .setl');if(!L)return;const seg=(act,vals,cur)=>`<div class="seg sm">${vals.map(([v,l])=>`<button data-act="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`;
   L.insertAdjacentHTML('beforeend',`<div><b>🧑‍⚖️ Arbitres sur le terrain</b><small>Deux arbitres suivent le jeu et montrent leurs gestes : coup franc, corner court, but, cartons…</small>${seg('setump',[['1','Oui'],['0','Non']],S.umpOff?'0':'1')}</div>
    <div><b>🤝 Jauge fair-play</b><small>Les fautes et les cartons de ton équipe font baisser la jauge ; une saison sportive rapporte un trophée.</small>${seg('setfp',[['1','Oui'],['0','Non']],S.fpOff?'0':'1')}</div>`)};
+
+function refFx(c,P,I,t,fx,zs,duel,W,H){const e=t-fx.t,lv=RF.lv,A1=I.acts.A1,B1=I.acts.B1;
+  const foot=(a,tt)=>{const q=refPos(a,tt);return P(q[0],.08,q[1])},at=(a,tt,y)=>{const q=refPos(a,tt);return P(q[0],y,q[1])},hgt=(a,tt)=>{const g=at(a,tt,0),h=at(a,tt,1.55);return g&&h?(g[1]-h[1])*1.35:20};
+  const txt=(x,y,s,col,sz)=>{c.save();c.font=`900 ${sz||20}px "Baloo 2",sans-serif`;const mw=c.measureText(s).width/2+8;x=clamp(x,mw,Math.max(mw,W-mw));y=clamp(y,16,H-16);c.textAlign='center';c.textBaseline='middle';c.lineWidth=5;c.strokeStyle='#000';c.strokeText(s,x,y);c.fillStyle=col||'#fff';c.fillText(s,x,y);c.restore()};
+  const star=(x,y,r,col)=>{c.save();c.fillStyle=col||'#fff';c.strokeStyle='#FFC928';c.lineWidth=3;c.beginPath();for(let i=0;i<12;i++){const an=i*Math.PI/6,rr=i%2?r*.45:r;c[i?'lineTo':'moveTo'](x+Math.cos(an)*rr,y+Math.sin(an)*rr)}c.closePath();c.fill();c.stroke();c.restore()};
+  /* projecteur */
+  if(zs>.05){let fp=null;if(duel){const a=at(A1,t,.6),b=at(B1,t,.6);if(a&&b)fp=[(a[0]+b[0])/2,(a[1]+b[1])/2]}else{const b=P(...(refBall(I,t)||[30,0,22]));if(b)fp=b}
+    if(fp){const r=Math.max(W,H)*.22,g=c.createRadialGradient(fp[0],fp[1],r*.55,fp[0],fp[1],r*2.4);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.5*zs})`);c.fillStyle=g;c.fillRect(0,0,W,H)}}
+  /* les deux joueurs à surveiller */
+  if(duel&&e<1.8){[A1,B1].forEach(a=>{const g=foot(a,t),h=hgt(a,t);if(!g)return;c.save();c.setLineDash([6,5]);c.lineDashOffset=-t*30;c.strokeStyle=a.team==='A'?'#ffffff':'#FFC928';c.lineWidth=3;c.globalAlpha=.85;c.beginPath();c.ellipse(g[0],g[1],h*.42,h*.15,0,0,7);c.stroke();c.restore()});
+    if(e<-.9&&RF.ph==='watch'&&!RF.rp){const g=at(B1,t,2.1);if(g)txt(g[0],g[1]-6,'👀','#fff',18)}}
+  if(e<-.4||e>1.8)return;const al=e>1.4?(1.8-e)/.4:1;c.save();c.globalAlpha=Math.max(0,al);
+  if(fx.k==='stick'||fx.k==='back'||fx.k==='clean'){const tt=Math.min(t,fx.t),h0=at(B1,tt,.95),tg=fx.k==='clean'?P(...(refBall(I,fx.t)||[0,0,0])):at(A1,tt,.32),p=clamp((e+.4)/.4,0,1);
+    if(fx.k==='back'){const a0=refPos(B1,fx.t-1.1),a1=refPos(B1,fx.t-.1),s0=P(a0[0],.1,a0[1]),s1=P(a1[0],.1,a1[1]);if(s0&&s1){c.save();c.setLineDash([8,6]);c.strokeStyle='#FF8A00';c.lineWidth=4;c.beginPath();c.moveTo(s0[0],s0[1]);c.lineTo(s1[0],s1[1]);c.stroke();c.setLineDash([]);const an=Math.atan2(s1[1]-s0[1],s1[0]-s0[0]);c.fillStyle='#FF8A00';c.beginPath();c.moveTo(s1[0]+Math.cos(an)*10,s1[1]+Math.sin(an)*10);c.lineTo(s1[0]+Math.cos(an+2.5)*10,s1[1]+Math.sin(an+2.5)*10);c.lineTo(s1[0]+Math.cos(an-2.5)*10,s1[1]+Math.sin(an-2.5)*10);c.fill();c.restore()}}
+    if(h0&&tg){const ex=h0[0]+(tg[0]-h0[0])*p,ey=h0[1]+(tg[1]-h0[1])*p,lw=clamp(hgt(B1,tt)*.08,4,9);c.lineCap='round';c.strokeStyle='#000';c.lineWidth=lw+3;c.beginPath();c.moveTo(h0[0],h0[1]);c.lineTo(ex,ey);c.stroke();c.strokeStyle='#C68642';c.lineWidth=lw;c.beginPath();c.moveTo(h0[0],h0[1]);c.lineTo(ex,ey);c.stroke();
+      if(e>=0){const r=clamp(hgt(A1,tt)*.2,9,18)*(1+Math.min(e,.3));if(fx.k==='clean'){c.strokeStyle='#22C27A';c.lineWidth=4;c.beginPath();c.arc(tg[0],tg[1],r*.8,0,7);c.stroke();txt(tg[0],tg[1]-r-10,'TOC ! sur la balle','#7CFFB2',lv==='u12'?16:19)}
+        else{c.globalAlpha=.85*Math.max(0,al);star(tg[0]+(tg[0]>h0[0]?r*.6:-r*.6),tg[1],r);c.globalAlpha=Math.max(0,al);txt(tg[0],tg[1]-hgt(A1,tt)-20,fx.k==='back'&&lv!=='u12'?'PAR DERRIÈRE !':'CLAC ! dans les jambes','#FFD23F',lv==='u12'?17:20)}}}}
+  if(fx.k==='foot'){const a=I.acts[fx.who],g=foot(a,fx.t),h=hgt(a,fx.t);if(g&&e>=-.1){const r=h*.22*(1+.25*Math.sin(t*18));c.strokeStyle='#FFD23F';c.lineWidth=4;c.beginPath();c.arc(g[0],g[1]-h*.04,r,0,7);c.stroke();
+    const b=P(...(refBall(I,t)||[0,0,0]));if(b&&e>0){c.setLineDash([5,5]);c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(g[0],g[1]);c.lineTo(b[0],b[1]);c.stroke();c.setLineDash([])}
+    txt(g[0],g[1]-h-14,`🦶 SUR LE PIED${lv==='u12'?'':' de '+(a.team==='A'?'l’attaquant':'du défenseur')} !`,'#FFD23F',lv==='u12'?16:19)}}
+  if(fx.k==='danger'){const s0=at(A1,fx.t,.3),s1=at(B1,fx.t,1.3);if(s0&&s1){c.setLineDash([7,6]);c.strokeStyle='#F0456F';c.lineWidth=4;c.beginPath();c.moveTo(s0[0],s0[1]);c.quadraticCurveTo((s0[0]+s1[0])/2,Math.min(s0[1],s1[1])-20,s1[0],s1[1]);c.stroke();c.setLineDash([]);if(e>.4)txt(s1[0],s1[1]-30,'⚠️ BALLE HAUTE sur un joueur !','#FF9DB4',lv==='u12'?16:19)}}
+  if(fx.k==='shot'){c.globalAlpha=1;const s0=at(A1,fx.t,0),pts=[];for(let a=0;a<=28;a++){const an=-Math.PI/2+Math.PI*a/28,q=P(RPL-Math.cos(an)*12,0,RGZ+Math.sin(an)*12);if(q)pts.push(q)}
+    c.strokeStyle='#FFD23F';c.lineWidth=5;c.shadowColor='#FFD23F';c.shadowBlur=10;c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();c.shadowBlur=0;
+    if(s0&&e>=0){c.fillStyle='#FFD23F';c.beginPath();c.arc(s0[0],s0[1],7,0,7);c.fill();c.strokeStyle='#000';c.lineWidth=2;c.stroke();const q=refPos(A1,fx.t);txt(s0[0],s0[1]+22,lv==='u8'?'Le tir part d’ici':`Le tir part d’ici : ${Math.hypot(q[0]-RPL,q[1]-RGZ)<12?'dans':'hors du'} cercle ?`.replace(/ : (dans|hors du) cercle \?/,' : dans le cercle ?'),'#FFD23F',16)}}
+  if(fx.k==='out'){const b=refBall(I,t);if(b){const x=b[0],l0=P(x-6,0,0),l1=P(x+6,0,0);if(l0&&l1){c.strokeStyle='#FFD23F';c.lineWidth=5;c.beginPath();c.moveTo(l0[0],l0[1]);c.lineTo(l1[0],l1[1]);c.stroke()}
+    const q=P(...b);if(q&&t>=fx.end){c.strokeStyle='#FFD23F';c.lineWidth=3;c.beginPath();c.arc(q[0],q[1],14,0,7);c.stroke();txt(q[0],q[1]-24,'DEHORS !','#FFD23F',19)}
+    if(I.v==='B'&&e>=0&&e<.9){const g=at(B1,fx.t,.4);if(g)txt(g[0],g[1]-28,'touchée par la crosse',`#fff`,15)}}}
+  c.restore();
+  /* réaction du joueur touché */
+  if((fx.k==='stick'||fx.k==='back')&&e>.15&&e<1.7){const g=at(A1,t,1.55),h=hgt(A1,t);if(g)umpBubble(c,g[0],g[1]-h*.15,'Aïe !',.95)}
+  if(fx.k==='danger'&&e>.1&&e<1.6){const g=at(B1,t,1.55);if(g)umpBubble(c,g[0],g[1]-8,'Ouh !',.95)}}
+function refReplay(){if(!RF||RF.ph==='watch'||!RF.inc)return;const I=RF.inc,ft=I.fx?I.fx.t:I.tI;RF.rp={t:Math.max(0,ft-1.8),end:Math.max(ft,I.tI)+1.2};refMsg('🔁 Revoir au ralenti')}

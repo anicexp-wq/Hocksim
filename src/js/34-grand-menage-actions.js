@@ -275,6 +275,7 @@ document.addEventListener('click',e=>{
   else if(a==='refcard'){refCard(v)}
   else if(a==='refgest'){refGest(v)}
   else if(a==='refnext'){refNext()}
+  else if(a==='refreplay'){refReplay()}
   else if(a==='fpopen'){openFairPlay()}
   else if(a==='setump'){S.umpOff=v==='0';save();openSettings()}
   else if(a==='setfp'){S.fpOff=v==='0';save();openSettings()}

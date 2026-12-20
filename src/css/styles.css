@@ -1218,3 +1218,4 @@ button,.btn,.tok,.fsbt{touch-action:manipulation}
  .refhd{grid-column:1/3}.refteams{grid-column:1}.refcvw{grid-column:1;grid-row:3}.refp{grid-column:2;grid-row:2/4;max-height:none}
  .refbtns{flex-direction:column}.refbtns .btn{padding:20px 8px}}
 .box.fit>.mx,.box.mid>.mx{align-self:flex-end;flex:none}
+.refrp{float:right;margin:0 0 4px 8px}
