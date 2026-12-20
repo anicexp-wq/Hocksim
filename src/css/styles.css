@@ -1171,3 +1171,10 @@ button,.btn,.tok,.fsbt{touch-action:manipulation}
 .fspop[hidden]{display:none}.fspi{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;font:700 10px "Baloo 2",sans-serif}
 .fsbench{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:30px;max-width:40vw;background:rgba(8,20,40,.85);color:#fff;border:2px solid #FFC928;border-radius:14px;padding:10px 14px;font:800 14px "Baloo 2",sans-serif;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.fsbt.fshint{animation:none}}
+.uqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.uqc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:10px 8px;border-radius:14px;background:var(--surface2,#eef2f7);border:3px solid transparent}
+.uqc i{font-style:normal;font-size:34px;line-height:1.1}.uqc b{font-size:14px}.uqc small{color:var(--muted);font-size:11.5px;line-height:1.25;flex:1}
+.uqc.lock{opacity:.6;filter:grayscale(.6)}.uqc.on{border-color:#FFC928;background:#fff6d6;box-shadow:0 0 0 3px rgba(255,201,40,.3)}
+.uqrev{text-align:center}.uqrt{font:900 15px "Baloo 2",sans-serif;color:#b8860b;letter-spacing:1px;margin:0}.uqbig{font-size:86px;line-height:1.1;animation:uqPop .7s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 0 18px #FFC928)}
+@keyframes uqPop{from{transform:scale(.2) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.uqbig{animation:none}}

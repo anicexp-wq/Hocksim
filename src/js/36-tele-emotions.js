@@ -9,7 +9,7 @@ function tvGoalCheck(M,t){if(!M)return;const k=M.us+'-'+M.them;if(L3.tvSc==null)
   const us=M.us>L3.tvUs,them=M.them>L3.tvThem;L3.tvSc=k;L3.tvUs=M.us;L3.tvThem=M.them;if(!us&&!them)return;
   const me=S.teams[0],sid=us?(M.scorers||[])[M.scorers.length-1]:null,sp=sid?byId(sid):null,mn=Math.max(1,Math.round(M.shownMin||M.min||0));
   if(G3.tv)L3.tvL={t,a:`⚽ BUT ! ${us?(sp?first(sp)+(sid===S.hero&&S.heroMode?' ⭐':''):me.name):M.opp.name}`,b:`${me.name} ${M.us} - ${M.them} ${M.opp.name} · ${mn}’`,col:us?me.color:M.opp.color};
-  g3GoalFX(us?'u':'o',t);emoGoal(us?'u':'o')}
+  g3GoalFX(us?'u':'o',t);emoGoal(us?'u':'o');if(us&&sid===S.hero&&uqFx('fete')==='feux'){try{g3Fireworks();setTimeout(g3Fireworks,1200);confettiBurst()}catch(e){}}}
 function g3GoalFX(s,t){if(!G3.r||!G3.goals)return;const X=s==='u'?RPL:0,bz=L3.bZw??RGZ;let best=null,bd=1e9;G3.goals.forEach(G=>{if(G.X!==X)return;const d=Math.abs(G.zc-bz);if(d<bd){bd=d;best=G}});
   if(best){best.rip=t;g3Burst(X+(s==='u'?.4:-.4),.6,best.zc,46,'#ffffff',4.5,.7,6);g3Burst(X,1.2,best.zc,30,s==='u'?S.teams[0].color:'#ff7043',5,.9,5)}
   if(s==='u'&&G3.tv!==false)g3Fireworks()}

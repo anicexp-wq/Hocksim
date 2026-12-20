@@ -2,6 +2,7 @@
 /* ---------- flèche « TOI » au-dessus du joueur ⭐ + rappel au coup d'envoi ---------- */
 function heroMark(c,P,t){const M=ui.match;if(!M||!M.eng)return;const hi=pilHi(M);if(hi<0)return;const h=M.eng.u[hi],K=(L3.figK||1.5)*.85,q=P(h.x,1.95*K+.25,h.y);if(!q)return;
   const big=FS.on||L3.hr&&L3.hr.width>L3.hr.height,s=big?1.25:1,y=q[1]-6*s+Math.sin(t/170)*4*s,x=q[0];
+  const ac=uqFx('aura');if(ac&&!(G3.r&&G3.r.domElement.style.display!=='none'&&g3Wanted())){const g=P(h.x,0,h.y);if(g){c.save();const gr=c.createRadialGradient(g[0],g[1],2,g[0],g[1],34*s);gr.addColorStop(0,ac+'aa');gr.addColorStop(1,ac+'00');c.fillStyle=gr;c.beginPath();c.ellipse(g[0],g[1],34*s,13*s,0,0,7);c.fill();c.restore()}}
   c.save();c.fillStyle='#FFC928';c.strokeStyle='#3a2a00';c.lineWidth=2.5;c.beginPath();c.moveTo(x-11*s,y-14*s);c.lineTo(x+11*s,y-14*s);c.lineTo(x,y);c.closePath();c.fill();c.stroke();
   c.font=`900 ${Math.round(12*s)}px "Baloo 2",sans-serif`;c.textAlign='center';c.textBaseline='bottom';c.lineWidth=3.5;c.strokeStyle='#000';c.strokeText('TOI',x,y-15*s);c.fillStyle='#FFC928';c.fillText('TOI',x,y-15*s);
   /* rappel « C'EST TOI ! » : début de match, après un but, après un changement */

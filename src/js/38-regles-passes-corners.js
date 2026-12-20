@@ -117,6 +117,7 @@ function pcxFire(M,forced){const pc=M.pcx;if(!pc||pc.ph!=='aim')return;const E=M
   const blk=rd<1.6?R()<.65:rd<2.8&&R()<(play==='flick'?.3:.18);const edge=Math.abs(aim);const wide=!blk&&edge>.78&&R()<(edge-.78)*2.5*(1.1-q);
   const goal=!blk&&!wide&&R()<conv,saved=!goal&&!blk&&!wide;const res=goal?'goal':blk?'block':saved?'save':'wide';
   const ex=res==='goal'?EW+.6:res==='save'?gk.x:res==='block'?r.x:EW+.8,ey=res==='goal'?gy:res==='save'?gk.y:res==='block'?r.y:gy+Math.sign(aim||1)*1.1;
+  if(res==='goal'&&hi===pilHi(M)&&play!=='devi')M.pcxGoalHero=true;
   pcxEnd(M);B.own=null;B.x=h.x+.6;B.y=h.y;B.fl={x0:B.x,y0:B.y,x1:clamp(ex,-.5,EW+.5),y1:clamp(ey,.5,EH-.5),t:0,T:play==='flick'?.55:.38,kind:'shot',res,from:{s:'u',i:hi},blk:res==='block'?{j:pc.first,t:.8}:null,pcx:play,aimY:gy};
   M.st.u.sh++;pilS(M).shotT=GPN();pilS(M).acts++;tvShot(M,B.fl);L3.dive={key:'o0',t:GPN(),dir:gy>gk.y?1:-1};
   callout(q>.95?'SUPER FRAPPE !':play==='flick'?'FLICK !':play==='devi'?'DÉVIATION !':'FRAPPE !','pass',true);if(q>.95)pilEv(M,'perfect');

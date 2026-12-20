@@ -553,7 +553,7 @@ function shPrewarm(o){if(!STYL())return;for(const v of ['side','front','back'])f
 const SPR={};
 /* sprites : clé rapide (sans JSON), image SVG pré-rendue une fois dans un canvas (beaucoup moins cher à redimensionner à chaque image), cache limité */
 let SPRN=0;const SPRMAX=900;
-function sprKey(o){const p=o.pose||{},L=o.look;return STYLE+'|'+o.color+'|'+o.num+'|'+(o.gk?1:0)+'|'+o.seed+'|'+(o.flip?1:0)+'|'+(o.view||'f')+'|'+(o.nm||'')+'|'+p.ph+','+p.a+','+p.m+','+p.d+','+p.l+','+p.s+','+p.e+'|'+(L?lookSig(L):'')}
+function sprKey(o){const p=o.pose||{},L=o.look;return STYLE+'|'+o.color+'|'+o.num+'|'+(o.gk?1:0)+'|'+o.seed+'|'+(o.flip?1:0)+'|'+(o.view||'f')+'|'+(o.nm||'')+'|'+p.ph+','+p.a+','+p.m+','+p.d+','+p.l+','+p.s+','+p.e+'|'+(L?lookSig(L):'')+'|'+(o.uq||'')}
 function lookSig(L){let r='';for(const k in L)if(k!=='voice')r+=k+':'+L[k]+';';return r}
 function spr(o){const k=sprKey(o);let im=SPR[k];if(!im){if(++SPRN>SPRMAX){for(const kk in SPR)delete SPR[kk];SPRN=1}im=new Image();im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=180;cv.height=234;cv.getContext('2d').drawImage(im,0,0,180,234);im._c=cv}catch(e){}};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(figSVG(o));SPR[k]=im}return im}
 function drawFig(c,o,x,y,w,ring){
@@ -563,6 +563,6 @@ function drawFig(c,o,x,y,w,ring){
   else{c.beginPath();c.arc(x,y-h/2,w/3,0,7);c.fillStyle=o.gk?'#2B3A4F':o.color;c.fill()}
 }
 function drawLabel(c,txt,x,y,gold){c.font='700 13px "Baloo 2",sans-serif';const w=c.measureText(txt).width+10;c.fillStyle=gold?'#FFC928':'rgba(8,30,60,.72)';c.fillRect(x-w/2,y+2,w,17);c.fillStyle=gold?'#2B2100':'#fff';c.textAlign='center';c.fillText(txt,x,y+15)}
-const figOf=(p,flip)=>({color:S.goldKit?'#D4AF37':S.retroKit?'#8D6E63':S.teams[0].color,num:p.num,gk:p.pos==='G'&&S.lineup[0]===p.id,seed:p.id+p.name,flip:!!flip,look:p.look,nm:first(p).toUpperCase()});
+const figOf=(p,flip)=>({color:S.goldKit?'#D4AF37':S.retroKit?'#8D6E63':S.teams[0].color,num:p.num,gk:p.pos==='G'&&S.lineup[0]===p.id,seed:p.id+p.name,flip:!!flip,look:p.look,nm:first(p).toUpperCase(),uq:S.heroMode&&p.id===S.hero?uniqSig():''});
 const figTok=o=>`<span class="fig"><span class="ring"></span>${figSVG(o)}</span>`;
 

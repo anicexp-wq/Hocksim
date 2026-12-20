@@ -43,5 +43,9 @@ async function page(w,h){const pg=await browser.newPage({viewport:{width:w,heigh
 /* 6. cartes : échange 3 doubles → 1 carte plus rare (mythique depuis les légendaires) */
 {const pg=await page(390,844);await pg.evaluate(()=>{S.coll={c1:4,L1:4};cardTrade('l')});const r=await pg.evaluate(()=>[S.coll.L1,Object.keys(S.coll).some(k=>/^M/.test(k)),!!document.querySelector('#tc')]);
   ok(r[0]===1&&r[1]&&r[2],'cartes : 3 légendaires doubles → 1 mythique');await pg.evaluate(()=>{closeModal();cardTrade('c')});ok(await pg.evaluate(()=>S.coll.c1===1),'cartes : 3 communes doubles → 1 rare');ok(pg.errs.length===0,'cartes sans erreur '+(pg.errs[0]||''));await pg.close()}
+/* 7. objets uniques : gagnés par exploit, équipés, visibles */
+{const pg=await page(390,844);const r=await pg.evaluate(()=>{uqAfterMatch({us:3,them:0,h:{ok:9,rec:6,g:3},played:{[S.hero]:1}},{h:{g:3},note:9},{id:S.hero});const H=heroP(),L=lookParts(figOf(H));return [Object.keys(S.uniq.own).sort().join(','),L.stickC,L.shoe]});
+  ok(r[0]==='crCom,pEcl,wMur','objets uniques : 3 objets gagnés après un match exceptionnel');ok(r[1]==='#3DB8FF'&&r[2]==='#C6FF00','objets uniques : crosse et chaussures visibles sur le joueur');
+  await pg.evaluate(()=>openUniq());ok(await pg.evaluate(()=>document.querySelectorAll('.uqc').length===16),'objets uniques : page avec 16 objets');ok(pg.errs.length===0,'objets uniques sans erreur '+(pg.errs[0]||''));await pg.close()}
 await browser.close();
 console.log(fails?`\n${fails} test(s) en échec`:'\nTous les tests passent ✔');process.exit(fails?1:0);

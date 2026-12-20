@@ -222,7 +222,7 @@ function g3NumMat(dark){const k=dark?'numD':'numL';if(G3[k])return G3[k];
   return G3[k]=new THREE.MeshBasicMaterial({map:G3.numT,transparent:true,color:dark?0x222222:0xffffff,depthWrite:false})}
 function g3NumGeo(n){n=((n|0)%100+100)%100;const k='num'+n;if(G3G[k])return G3G[k];const g=new THREE.PlaneGeometry(.2,.2),u=g.attributes.uv,cx=(n%10)/10,cy=1-Math.floor(n/10)/10;
   for(let i=0;i<u.count;i++)u.setXY(i,cx+u.getX(i)*.1,cy-.1+u.getY(i)*.1);return G3G[k]=g}
-function g3Sig(o){return JSON.stringify([o.color,o.num,!!o.gk&&!isU8(),o.seed,o.look||null,o.nm||''])}
+function g3Sig(o){return JSON.stringify([o.color,o.num,!!o.gk&&!isU8(),o.seed,o.look||null,o.nm||'',o.uq||''])}
 function g3MakeFig(o){const T=THREE,sig=g3Sig(o);if(G3.cache[sig]&&!G3.cache[sig].used)return G3.cache[sig];
   const geo=g3FigGeo(o),bones=G3BN.map(()=>new T.Bone());bones.forEach((bn,i)=>{const p=G3BP[i],pp=G3PAR[i]>=0?G3BP[G3PAR[i]]:[0,0,0];bn.position.set(p[0]-pp[0],p[1]-pp[1],p[2]-pp[2]);if(G3PAR[i]>=0)bones[G3PAR[i]].add(bn)});
   const mesh=new T.SkinnedMesh(geo,G3.toon);mesh.add(bones[0]);mesh.bind(new T.Skeleton(bones));mesh.frustumCulled=false;
@@ -308,9 +308,9 @@ function g3SetCam(cam,W,H,shx,shy){const C=G3.cam,ch=Math.cos(cam.ph);C.fov=2*Ma
   C.lookAt(cam.C[0]+Math.sin(cam.th)*ch,cam.C[1]-Math.sin(cam.ph),-(cam.C[2]+Math.cos(cam.th)*ch));
   if(Math.abs(shx)+Math.abs(shy)>.4)C.setViewOffset(W,H,-shx,-shy,W,H);else if(C.view&&C.view.enabled)C.clearViewOffset();C.updateProjectionMatrix()}
 function g3Ring(F,col){if(!col){F.ring.visible=false;return}F.ring.visible=true;F.ring.material.color.set(col);F.ring.scale.setScalar(1+.08*Math.sin(performance.now()/160))}
-function g3Aura(F,col,on,t){if(!on){if(F.aura)F.aura.visible=false;return}const T=THREE;if(!F.aura){F.aura=new T.Mesh(G3.auraG,new T.MeshBasicMaterial({map:G3.auraT,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));F.hold.add(F.aura)}
-  F.aura.visible=true;F.aura.material.color.set(col||'#FFC928');const k=.8+.2*Math.sin(t/140);F.aura.scale.set(k,1+.1*Math.sin(t/230),k);F.aura.rotation.y=t/900;
-  if(Math.random()<.35){const p=F.hold.position;g3Burst(p.x+(Math.random()-.5)*.8,.2,-p.z+(Math.random()-.5)*.8,1,col||'#FFC928',.6,1.1,-1.2)}}
+function g3Aura(F,col,on,t,soft){if(!on){if(F.aura)F.aura.visible=false;return}const T=THREE;if(!F.aura){F.aura=new T.Mesh(G3.auraG,new T.MeshBasicMaterial({map:G3.auraT,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));F.hold.add(F.aura)}
+  F.aura.visible=true;F.aura.material.color.set(col||'#FFC928');F.aura.material.opacity=soft?.4:1;const k=(soft?.72:.8)+.2*Math.sin(t/140);F.aura.scale.set(k,(soft?.7:1)+.1*Math.sin(t/230),k);F.aura.rotation.y=t/900;
+  if(Math.random()<(soft?.12:.35)){const p=F.hold.position;g3Burst(p.x+(Math.random()-.5)*.8,.2,-p.z+(Math.random()-.5)*.8,1,col||'#FFC928',.6,1.1,-1.2)}}
 /* f : [{key,o,X,Z,vx,vz,act,cel,celE,dive,ring,aura,tired,near,gk,look}] ; ball : [X,Y,Z] */
 function g3Draw(v){const T=THREE,t=v.t,dt=Math.min(.05,v.dt||.016);
   if(G3.wKey!==g3WKey())g3World();
@@ -323,7 +323,7 @@ function g3Draw(v){const T=THREE,t=v.t,dt=Math.min(.05,v.dt||.016);
     const K=(f.k||1)*F.hs;F.hold.position.set(f.X,0,-f.Z);F.hold.rotation.set(0,F.yaw,0);F.hold.scale.setScalar(K);
     let look=null;if(v.ball){const bx=v.ball[0]-f.X,bz=-(v.ball[2])+f.Z,ba=Math.atan2(bx,bz);look=((ba-F.yaw+Math.PI*3)%(Math.PI*2))-Math.PI}
     g3Pose(F,{spd:sp,gk:f.gk,act:f.act||{swing:-1,push:-1},cel:f.cel,celE:f.celE||0,dive:f.dive,tired:f.tired,near:f.near,look},t,dt);
-    {const om=f.star&&f.mine?G3.outHero:G3.outM;if(F.out.material!==om)F.out.material=om}g3Ring(F,f.ring);if(f.star&&f.mine)F.ring.scale.setScalar(1.55+.15*Math.sin(t/140));g3Aura(F,f.auraCol,f.aura,t);
+    {const om=f.star&&f.mine?G3.outHero:G3.outM;if(F.out.material!==om)F.out.material=om}g3Ring(F,f.ring);if(f.star&&f.mine)F.ring.scale.setScalar(1.55+.15*Math.sin(t/140));g3Aura(F,f.auraCol,f.aura,t,f.auraSoft);
     if(ns<48){const ss=K*(f.cel?.9:1.05);m4.compose(G3V(f.X,.012,-f.Z),q0,G3V(ss,1,ss*.8));sh.setMatrixAt(ns++,m4)}});
   Object.keys(G3.figs).forEach(k=>{if(!seen[k])G3.figs[k].hold.visible=false});
   /* balle */

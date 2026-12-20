@@ -8,7 +8,7 @@ function snapPush(t,els,ball){
   if(SNAP.buf.length>80) SNAP.buf.shift();
 }
 function rosterMain(){const M=ui.match,r={};
-  slots().forEach(([role],i)=>{const p=byId(S.lineup[i]);r['u'+i]={o:{...figOf(p),gk:role==='G'},star:S.heroMode&&p.id===S.hero,name:first(p),celeb:celebOf(p)}});
+  slots().forEach(([role],i)=>{const p=byId(S.lineup[i]);r['u'+i]={o:{...figOf(p),gk:role==='G'},star:S.heroMode&&p.id===S.hero,name:first(p)+(S.heroMode&&p.id===S.hero?uqTitle():''),celeb:celebOf(p)}});
   oSlots().forEach((sl,i)=>{r['o'+i]=M.cap&&i===M.capIdx?{o:{color:M.opp.color,num:M.cap.num,gk:false,seed:M.cap.seed,look:M.cap.look,flip:true},cap:true,name:M.cap.name}:{o:{color:M.opp.color,num:i===0?1:M.oppNums[i-1],gk:i===0&&!isU8(),seed:'o'+i+M.opp.name,flip:true}}});return r}
 function rosterDuo(){const r={};D.T.forEach((T,s)=>DSL.forEach(([role],i)=>{const p=dById(T,T.lineup[i]);r['d'+s+'-'+i]={o:{color:T.color,num:p.num,gk:role==='G',seed:p.id+p.name,flip:s===1,look:p.look},star:p.id===T.hero,name:first(p),celeb:celebOf(p)}}));return r}
 const RPL=55, RPW=45.7, RGZ=RPW/2, RGH=2.14, RGW=3.66;
