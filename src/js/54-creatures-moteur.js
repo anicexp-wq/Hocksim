@@ -4,16 +4,17 @@
 /* mv = cases, te = technique (réussit à te ou plus), ti = tir, fo = force, sv = arrêt du gardien */
 const CCR={
  hum:{n:'Humains',ic:'🧒',mv:6,te:3,ti:4,fo:3,sv:4,col:'#2F7FE0',tr:'Esprit d’équipe : une relance de plus par mi-temps.',pw:['Allez, encore !','📣','Le porteur de la balle peut rejouer et gagne 3 cases.']},
- lad:{n:'Ladies',ic:'👱‍♀️',mv:6,te:3,ti:4,fo:3,sv:4,col:'#C2337E',tr:'Jeu en triangle : leur Élan ⚡ monte deux fois plus vite.',pw:['Une-deux','🔁','Ce tour : une joueuse qui fait une passe peut encore courir de 2 cases.']},
+ lad:{n:'Ladies',ic:'👱‍♀️',mv:6,te:3,ti:4,fo:2,sv:4,col:'#C2337E',tr:'Jeu en triangle : la première passe de chaque tour donne 2 Élan ⚡.',pw:['Une-deux','🔁','Ce tour : une joueuse qui fait une passe peut encore courir de 2 cases.']},
  tro:{n:'Trolls des Marais',ic:'🧌',mv:5,te:4,ti:4,fo:5,sv:3,col:'#5E8C31',tr:'Enracinés : la bousculade les pousse, mais ne les fait presque jamais tomber.',pw:['Tremblement','🌋','Tous les adversaires collés à un troll tombent sur les fesses.']},
  lut:{n:'Lutins',ic:'🧚',mv:7,te:3,ti:5,fo:2,sv:5,col:'#E0559B',tr:'Insaisissables : +1 pour dribbler.',pw:['Poudre de fée','✨','Ce tour : +1 case pour tous, et personne ne les gêne.']},
  rob:{n:'Robots',ic:'🤖',mv:5,te:4,ti:4,fo:4,sv:3,col:'#7C8CA3',tr:'Passes calculées : +1 en passe, gardien blindé, mais −1 en dribble.',pw:['Calcul parfait','🎯','La prochaine passe de ce tour est réussie à coup sûr.']},
  dra:{n:'Dragonnets',ic:'🐲',mv:6,te:4,ti:3,fo:4,sv:4,col:'#E4572E',tr:'Souffle chaud : très bons tireurs.',pw:['Tir de feu','🔥','Le prochain tir de ce tour gagne +2.']},
  fan:{n:'Fantômes',ic:'👻',mv:6,te:3,ti:5,fo:2,sv:4,col:'#8E7CC3',tr:'Passe-muraille : ils traversent les autres joueurs.',pw:['Brume','🌫️','Au prochain tour, l’adversaire ne peut faire que des passes courtes.']},
  pou:{n:'Poulpes Pirates',ic:'🐙',mv:5,te:3,ti:4,fo:3,sv:4,col:'#0FA3A3',tr:'Huit bras : +1 pour tacler.',pw:['Tentacules','🏴‍☠️','Ce tour : +2 à tous les tacles.']},
- yet:{n:'Yétis',ic:'❄️',mv:6,te:4,ti:4,fo:4,sv:4,col:'#55B7E8',tr:'Glisseurs : leurs sprints ne ratent jamais.',pw:['Verglas','🧊','Au prochain tour, l’adversaire perd 2 cases de déplacement.']}};
+ yet:{n:'Yétis',ic:'❄️',mv:6,te:4,ti:4,fo:5,sv:4,col:'#55B7E8',tr:'Glisseurs : leurs sprints ne ratent jamais.',pw:['Verglas','🧊','Au prochain tour, l’adversaire perd 2 cases de déplacement.']}};
  /* débloquées à la fin de l'Aventure */
-CCR.tau={n:'Taupes Masquées',ic:'🕶️',mv:6,te:4,ti:4,fo:4,sv:4,col:'#5B4A6E',tr:'Flair : +2 pour récupérer une balle libre.',pw:['Grand trou','🕳️','Au prochain tour, l’adversaire dribble à −1 et ne peut pas sprinter.']};
+CCR.tau={n:'Taupes Masquées',ic:'🕶️',mv:6,te:4,ti:4,fo:4,sv:3,col:'#5B4A6E',tr:'Flair : +2 pour récupérer une balle libre.',pw:['Grand trou','🕳️','Au prochain tour, l’adversaire dribble à −1 et ne peut pas sprinter.']};
+const CCHR=1;
 const CCROLE={gk:['Gardien','🧤'],pass:['Passeur','🎯'],rap:['Rapide','⚡'],but:['Buteur','🚀'],def:['Défenseur','🛡️'],cost:['Costaud','💪']};
 /* le petit plus de chaque poste */
 const CCPLUS={gk:'Plonge dans les duels',pass:'Peut faire une passe lobée, par-dessus les adversaires',rap:'Crochet : relance gratuite d’un dribble raté, une fois par tour',but:'Une-touche : +1 s’il tire juste après avoir reçu une passe',def:'Anticipation : coupe les passes de plus loin, +1 pour tacler',cost:'Masse : quitter sa zone demande un dribble à −1'};
@@ -34,8 +35,11 @@ const CCEV=[['🌞','Grand soleil','Rien à signaler. La taupe a mis ses lunette
  ['🧃','Goûter surprise','Chaque équipe récupère son pouvoir !','pow'],['🦉','Chouette distraite','Elle passe devant les gardiens : −1 aux arrêts jusqu’au prochain but.','owl']];
 /* défis communs, visibles par les deux camps : le premier qui réussit gagne une relance (idée des cartes à saisir) */
 const CCCARD={p3:['🔗','3 passes réussies dans le même tour'],tk:['🧲','Voler la balle avec un tacle'],sv:['🧤','Ton gardien arrête un tir'],def:['🛡️','But d’un défenseur ou d’un costaud'],lp:['🏹','Réussir une passe de plus de 5 cases'],dr:['🐍','Réussir 2 dribbles dans le même tour'],d2:['🎪','Finir ton tour avec 2 joueurs dans le cercle adverse'],pick:['🍯','Récupérer une balle libre'],bm:['💥','Faire tomber un adversaire'],go:['🚀','Marquer après une passe du même tour']};
-const CCLV={u8:{W:7,L:11,n:3,T:5,rr:3,bump:0,spr:0,D:2.7,max:6},u10:{W:9,L:13,n:4,T:6,rr:2,bump:1,spr:1,D:3.3,max:8},u12:{W:9,L:15,n:5,T:7,rr:2,bump:1,spr:2,D:3.6,max:9}};
+const CCLV={u8:{W:7,L:11,n:3,T:4,rr:3,bump:0,spr:0,D:2.7,max:6},u10:{W:9,L:13,n:4,T:5,rr:2,bump:1,spr:1,D:3.3,max:8},u12:{W:9,L:15,n:5,T:5,rr:2,bump:1,spr:2,D:3.6,max:9}};
 const CCORD={3:['pass','but','cost'],4:['pass','rap','but','cost'],5:['pass','rap','but','def','cost']};
+/* règles activées : d duel de tir, p pouvoirs, e Élan, c cartes du coach, x défis communs et surprises d'engagement. Absent = tout */
+const CCRU={d:['🥅','Le duel de tir','Tu vises à gauche, au milieu ou à droite. Le gardien choisit où plonger. Trompe-le !'],p:['✨','Le pouvoir','Une fois par mi-temps, ton peuple a un pouvoir magique. Touche le bouton violet au bon moment.'],c:['🃏','Les cartes du coach','Tu as 2 cartes. Joue-les quand tu veux, une seule par tour.'],e:['⚡','L’Élan','Tes passes et tes tacles remplissent ton Élan ⚡. Dépense-le pour courir plus loin, mieux tirer ou rejouer.'],x:['🎯','Les défis communs','3 petits défis en haut du terrain : le premier qui en réussit un gagne une relance. Et une surprise à chaque engagement !']};
+const CCRUALL='dpcex',ccRu=(G,k)=>G.ru==null||G.ru.includes(k);
 const ccRnd=G=>{G.rs=(G.rs+0x6D2B79F5)|0;let t=Math.imul(G.rs^G.rs>>>15,1|G.rs);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const ccD6=G=>1+Math.floor(ccRnd(G)*6);
 const ccPick=(G,a)=>a[Math.floor(ccRnd(G)*a.length)];
@@ -43,15 +47,15 @@ function ccMk(rc,role,name,num,sk){const r=CCR[rc],p={rc,role,name,num,mv:r.mv,t
   if(role==='pass')p.te--;if(role==='rap'){p.mv++;p.fo--}if(role==='but')p.ti--;if(role==='cost'){p.fo++;p.mv--}if(role==='def'&&!p.sk.includes('ta'))p.sk.push('ta');
   p.sk.forEach(k=>{if(k==='fo')p.fo++;if(k==='fu')p.mv++});if(role==='gk')p.mv=2;p.te=Math.max(2,p.te);p.ti=Math.max(2,p.ti);p.fo=Math.max(1,p.fo);return p}
 /* tA / tB : {race,name,color,players:[{role,name,num,sk}],rr} */
-function ccNew(lv,tA,tB,o){o=o||{};const C=CCLV[lv],G={ar:o.arena||'hum',map:{},hand:[[],[]],pile:[[],[]],cp:false,aimH:[[],[]],lv,W:C.W,L:C.L,T:C.T,half:1,mo:[0,0],cards:[],deck:[],tc:{p:0,d:0},clm:false,tl:[C.T,C.T],side:0,score:[0,0],pow:[1,1],fx:[{},{}],ev:'',mole:[],P:[],ball:{x:0,y:0,o:-1},rs:(o.seed||1)|0,tm:[],st:{},forms:[0,0],blitz:false,over:false,done:false,so:!!o.so,kind:!!o.kind,first:o.first||0};
-  [tA,tB].forEach((t,s)=>{G.tm.push({race:t.race,name:t.name,color:t.color,rr:C.rr+(t.race==='hum'?1:0)+(t.rr||0)});
+function ccNew(lv,tA,tB,o){o=o||{};const C=CCLV[lv],G={ar:o.arena||'hum',map:{},hand:[[],[]],pile:[[],[]],cp:false,aimH:[[],[]],lv,ru:o.ru==null?null:o.ru,W:C.W,L:C.L,T:C.T,half:1,mo:[0,0],cards:[],deck:[],tc:{p:0,d:0},clm:false,tl:[C.T,C.T],side:0,score:[0,0],pow:[1,1],fx:[{},{}],ev:'',mole:[],P:[],ball:{x:0,y:0,o:-1},rs:(o.seed||1)|0,tm:[],st:{},forms:[0,0],blitz:false,over:false,done:false,so:!!o.so,kind:!!o.kind,first:o.first||0};
+  [tA,tB].forEach((t,s)=>{G.tm.push({race:t.race,name:t.name,color:t.color,rr:Math.max(0,C.rr+(t.race==='hum'?CCHR:0)+(t.rr||0))});
     ['gk',...CCORD[C.n]].forEach((role,i)=>{const d=(t.players||[]).find(q=>q.role===role)||{},lr=typeof d.leg==='string'&&role==='cost'?d.leg:t.race,p=ccMk(lr,role,d.name||CCROLE[role][0],d.num||i+1,d.sk);if(d.leg&&role==='cost'){const Lg=CCLEG[lr];p.leg=1;p.name=Lg[0];p.mv++;p.te=Math.max(2,p.te-1);p.ti=Math.max(2,p.ti-1);p.sk=[...new Set(p.sk.concat(Lg[1]))];if(Lg[1].includes('fo'))p.fo++}p.id=G.P.length;p.s=s;p.gk=role==='gk';p.k=d.k!=null?d.k:null;p.look=d.look||0;p.star=!!d.star;Object.assign(p,{x:-9,y:-9,st:0,left:0,spr:0,did:true,sc:p.sk.includes('sc')?1:0});G.P.push(p);G.st[p.id]={g:0,p:0,t:0,a:0}})});
-  G.rr=G.tm.map(t=>t.rr);const dk=Object.keys(CCCARD).filter(k=>k!=='bm'||C.bump).map(k=>[ccRnd(G),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);G.cards=dk.slice(0,3);G.deck=dk.slice(3);if(!G.kind){ccMap(G);[tA,tB].forEach((t,s)=>{const d=(t.cards||Object.keys(CCJ)).map(k=>[ccRnd(G),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);G.hand[s]=d.slice(0,2);G.pile[s]=d.slice(2)})}return G}
+  G.rr=G.tm.map(t=>t.rr);const dk=Object.keys(CCCARD).filter(k=>k!=='bm'||C.bump).map(k=>[ccRnd(G),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);G.cards=ccRu(G,'x')?dk.slice(0,3):[];G.deck=dk.slice(3);if(!ccRu(G,'p'))G.pow=[0,0];if(!G.kind){ccMap(G);if(ccRu(G,'c'))[tA,tB].forEach((t,s)=>{const d=(t.cards||Object.keys(CCJ)).map(k=>[ccRnd(G),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);G.hand[s]=d.slice(0,2);G.pile[s]=d.slice(2)})}return G}
 function ccMap(G){const A=CCAR[G.ar];if(!A||!A[3])return;const m=(G.L-1)/2;A[4].forEach(([x,dy])=>{const X=Math.round(x*(G.W-1)/8),y=m+dy;if(y<1||y>G.L-2)return;const a=y*G.W+X,b=(G.L-1-y)*G.W+(G.W-1-X);G.map[a]=A[3]==='belt'?'belt-':A[3];G.map[b]=A[3]==='belt'?'belt+':A[3]})}
 const ccTile=(G,x,y)=>G.map[y*G.W+x];
 function* ccCard(G,s,k){if(G.kind||G.clm||!G.cards.includes(k))return;G.clm=true;(G.nc=G.nc||[0,0])[s]++;const i=G.cards.indexOf(k);G.deck.push(k);G.cards[i]=G.deck.shift();G.rr[s]++;yield{e:'card',s,k}}
 /* l'Élan : il monte avec les passes et les tacles réussis ; plein (3), il donne +1 au prochain tir */
-function ccMo(G,s){G.mo[s]=Math.min(5,G.mo[s]+(G.tm[s].race==='lad'?2:1))}
+function ccMo(G,s,passe){if(ccRu(G,'e'))G.mo[s]=Math.min(5,G.mo[s]+(G.tm[s].race==='lad'&&passe&&G.tc.p===1?2:1))}
 /* ---------- géométrie ---------- */
 const ccCx=G=>(G.W-1)/2, ccGy=(G,s)=>s===0?0:G.L-1;/* le camp s attaque vers ccGy(s) */
 const ccIn=(G,x,y)=>x>=0&&y>=0&&x<G.W&&y<G.L;
@@ -111,14 +115,14 @@ function* ccMove(G,p,path){if(p.st===1){p.left-=3;if(p.left<0){p.spr+=p.left;p.l
     if(G.ball.o<0&&G.ball.x===tx&&G.ball.y===ty&&!ccG0(G,tx,ty,p)){const r=yield*ccRoll(G,p,ccCatch(G,p),'pick');if(r.ok){ccGive(G,p);yield{e:'get',id:p.id};yield*ccCard(G,p.s,'pick')}else{p.left=0;p.spr=0;yield*ccScatter(G,tx,ty,1);yield*ccLost(G,p.s,'Contrôle raté')}return}}}
 const ccG0=(G,x,y,p)=>G.P.some(q=>q!==p&&q.x===x&&q.y===y);
 function* ccPass(G,p,r,lob){const I=ccPassInfo(G,p,r,lob);p.did=true;p.left=0;p.spr=0;if(G.fx[p.s].ud&&!p.gk){p.did=false;p.left=2}const auto=G.fx[p.s].auto;G.fx[p.s].auto=0;G.fx[p.s].bon=0;const x=yield*ccRoll(G,p,I.need,'pass');
-  if(x.ok){yield{e:'pass',id:p.id,to:r.id,ok:1,lob};ccGive(G,r);r.ot=true;yield{e:'get',id:r.id};G.st[p.id].p++;G.lastP=p.id;ccMo(G,p.s);if(++G.tc.p===3)yield*ccCard(G,p.s,'p3');if(I.d>5.05)yield*ccCard(G,p.s,'lp');return}
+  if(x.ok){yield{e:'pass',id:p.id,to:r.id,ok:1,lob};ccGive(G,r);r.ot=true;yield{e:'get',id:r.id};G.st[p.id].p++;G.lastP=p.id;G.tc.p++;ccMo(G,p.s,true);if(G.tc.p===3)yield*ccCard(G,p.s,'p3');if(I.d>5.05)yield*ccCard(G,p.s,'lp');return}
   if(x.v===1&&I.cut.length){const q=I.cut[0];yield{e:'pass',id:p.id,to:q.id,ok:0};ccGive(G,q);yield{e:'get',id:q.id};yield{e:'say',t:`✋ Interception de ${q.name} !`};G.st[q.id].t++;G.over=true;yield{e:'turnover',s:p.s,why:'Passe interceptée'};return}
   yield{e:'pass',id:p.id,to:r.id,ok:0};yield*ccScatter(G,r.x,r.y,1);yield*ccLost(G,p.s,'Passe ratée')}
-function* ccGoal(G,p){G._gs=p.s;G.score[p.s]++;G.st[p.id].g++;if(G.lastP!=null&&G.P[G.lastP].s===p.s&&G.lastP!==p.id)G.st[G.lastP].a+=2;G.mo[1-p.s]=Math.min(5,G.mo[1-p.s]+1);yield{e:'goal',id:p.id,s:p.s};if(p.role==='def'||p.role==='cost')yield*ccCard(G,p.s,'def');if(G.tc.p>0)yield*ccCard(G,p.s,'go');G.goal=true;G.over=true}
+function* ccGoal(G,p){G._gs=p.s;G.score[p.s]++;G.st[p.id].g++;if(G.lastP!=null&&G.P[G.lastP].s===p.s&&G.lastP!==p.id)G.st[G.lastP].a+=2;if(ccRu(G,'e'))G.mo[1-p.s]=Math.min(5,G.mo[1-p.s]+1);yield{e:'goal',id:p.id,s:p.s};if(p.role==='def'||p.role==='cost')yield*ccCard(G,p.s,'def');if(G.tc.p>0)yield*ccCard(G,p.s,'go');G.goal=true;G.over=true}
 function* ccShotRes(G,p,need,svm,pc){const gk=G.P.find(q=>q.s!==p.s&&q.gk);if(G.kind){const ok=need<=3;yield{e:'roll',id:p.id,s:p.s,need,v:ok?5:2,ok,kind:'shot'};yield{e:'shot',id:p.id,r:ok?'goal':'save'};if(ok)yield*ccGoal(G,p);else{ccGive(G,gk);G.over=true;yield{e:'turnover',s:p.s,why:'Tir arrêté'}}return}
   /* le duel : le tireur vise en secret, le gardien choisit où plonger */
-  const aim=(yield{e:'ask',q:'aim',s:p.s,id:p.id,need,pc})||'C';let dv=null;G.aimH[p.s].push(aim);if(aim==='C')need=Math.max(2,need-1);
-  if(gk.st===0){const tell=ccRnd(G)<.55?aim:'LCR'[Math.floor(ccRnd(G)*3)];dv=(yield{e:'ask',q:'dive',s:gk.s,id:gk.id,by:p.id,tell})||{d:'C'};if(dv.el&&G.mo[gk.s]>0)G.mo[gk.s]--;else dv.el=false}
+  const DU=ccRu(G,'d'),aim=(DU?yield{e:'ask',q:'aim',s:p.s,id:p.id,need,pc}:ccAuto(G,{q:'aim',s:p.s,need},1))||'C';let dv=null;G.aimH[p.s].push(aim);if(aim==='C')need=Math.max(2,need-1);
+  if(gk.st===0){const tell=ccRnd(G)<.55?aim:'LCR'[Math.floor(ccRnd(G)*3)];dv=(DU?yield{e:'ask',q:'dive',s:gk.s,id:gk.id,by:p.id,tell}:ccAuto(G,{q:'dive',s:gk.s},1))||{d:'C'};if(dv.el&&G.mo[gk.s]>0)G.mo[gk.s]--;else dv.el=false}
   yield{e:'duel',id:p.id,gk:gk.id,aim,dive:dv&&dv.d,el:dv&&dv.el};
   const x=yield*ccRoll(G,p,need,'shot');G.fx[p.s].shot=0;G.fx[p.s].bon=0;if(!x.ok){yield{e:'shot',id:p.id,r:'miss'};if(gk.st===0||pc){gk.st=0;ccGive(G,gk);yield{e:'get',id:gk.id}}else yield*ccScatter(G,gk.x,gk.y,1);yield*ccLost(G,p.s,'Tir à côté');return}
   if(x.v===6){yield{e:'shot',id:p.id,r:'goal',top:1};yield*ccGoal(G,p);return}
@@ -158,7 +162,7 @@ function* ccCoach(G,k,p){if(!ccCoachOk(G,k,p))return;const s=G.side,F=G.fx[s],O=
 /* ---------- mise en place, tours, mi-temps ---------- */
 const CCFORM=[['Équilibrée','⚖️',[[0,0],[-3,2],[3,2],[-1,4],[1,4]]],['Tout en attaque','⚔️',[[0,0],[-3,1],[3,1],[-1,2],[2,4]]],['Le mur','🏰',[[0,0],[-2,3],[2,3],[-1,5],[1,5]]]];
 function* ccKick(G,s){G.goal=false;G.over=false;G.mole=[];G.ev='';G.lastP=null;G.ballS=s;for(const k of [s,1-s]){const a=yield{e:'ask',q:'form',s:k,kick:k===s};G.forms[k]=a==null?0:a}ccPlace(G,s);yield{e:'place',s};
-  if(!G.kind){const E=CCEV[Math.floor(ccRnd(G)*CCEV.length)];if(E[3]==='rr')G.rr=G.rr.map(x=>x+1);else if(E[3]==='pow')G.pow=[1,1];else if(E[3]==='mole'){for(let i=0;i<2;i++){for(let t=0;t<30;t++){const x=Math.floor(ccRnd(G)*G.W),y=2+Math.floor(ccRnd(G)*(G.L-4));if(!ccAt(G,x,y)&&!ccMole(G,x,y)){G.mole.push([x,y]);break}}}}else if(E[3]==='wind')G.fx[s].wind=1;else G.ev=E[3];yield{e:'event',ev:E}}
+  if(!G.kind&&ccRu(G,'x')){const E=CCEV[Math.floor(ccRnd(G)*CCEV.length)];if(E[3]==='rr')G.rr=G.rr.map(x=>x+1);else if(E[3]==='pow')G.pow=[1,1];else if(E[3]==='mole'){for(let i=0;i<2;i++){for(let t=0;t<30;t++){const x=Math.floor(ccRnd(G)*G.W),y=2+Math.floor(ccRnd(G)*(G.L-4));if(!ccAt(G,x,y)&&!ccMole(G,x,y)){G.mole.push([x,y]);break}}}}else if(E[3]==='wind')G.fx[s].wind=1;else G.ev=E[3];yield{e:'event',ev:E}}
   G.side=s;yield*ccStart(G)}
 function ccPlace(G,s){const mid=(G.L-1)/2,cx=ccCx(G);G.P.forEach(p=>{p.st=0;p.did=true;p.x=-9;p.y=-9});for(const k of [0,1]){const f=CCFORM[G.forms[k]][2],own=k===0?G.L-1:0,dir=k===0?-1:1;let i=0;G.P.filter(p=>p.s===k).forEach(p=>{if(p.gk){p.x=cx;p.y=own;return}let [dx,dd]=f[i++];if(k!==s)dd=Math.max(2,dd+1);else if(i>1)dd=Math.max(1,dd);let dep=Math.max(1,mid-dd-(k===s?1:0)),x=Math.max(0,Math.min(G.W-1,cx+Math.max(-cx,Math.min(cx,dx))));for(let t=0;t<20&&(ccAt(G,x,own+dir*dep)||ccMole(G,x,own+dir*dep)||G.map[(own+dir*dep)*G.W+x]==='lava');t++)x=(x+1)%G.W;p.x=x;p.y=own+dir*dep})}
   ccGive(G,G.P.find(p=>p.s===s&&!p.gk))}
@@ -168,7 +172,7 @@ function* ccEnd(G){const s=G.side;if(G.P.filter(p=>p.s===s&&!p.gk&&p.st===0&&ccI
   if(!G.goal){const mv=[];for(const k in G.map)if(G.map[k][0]==='b')mv.push([+k%G.W,Math.floor(k/G.W),G.map[k]==='belt-'?-1:1]);mv.sort((a,b)=>a[2]*(a[1]-b[1])*-1);for(const [x,y,d] of mv){const q=ccAt(G,x,y),ty=y+d;if(q){if(ccAt(G,x,ty)||ccMole(G,x,ty)||q.belt)continue;q.y=ty;q.belt=1;if(G.ball.o===q.id)G.ball.y=ty;yield{e:'push',id:q.id,x,y:ty,belt:1}}else if(G.ball.o<0&&G.ball.x===x&&G.ball.y===y&&!G._bm&&!ccAt(G,x,ty)&&!ccMole(G,x,ty)){G._bm=1;G.ball.y=ty;yield{e:'ball',x,y:ty}}}G.P.forEach(q=>q.belt=0);G._bm=0}
   G.tl[s]--;if(G.goal&&(G.tl[0]>0||G.tl[1]>0)){/* engagement pour l'équipe qui a encaissé */const c=1-G.goalS;if(G.tl[c]>0){yield*ccKick(G,c);return}G.goal=false}
   if(G.tl[1-s]>0){G.side=1-s;yield*ccStart(G);return}if(G.tl[s]>0){G.side=s;yield*ccStart(G);return}
-  if(G.half===1){G.half=2;G.tl=[G.T,G.T];G.rr=G.tm.map(t=>t.rr);G.pow=[1,1];G.fx=[{},{}];G.P.forEach(p=>p.sc=p.sk.includes('sc')?1:0);G.hand.forEach((h,s)=>{if(G.pile[s].length)h.push(G.pile[s].shift())});yield{e:'half'};yield*ccKick(G,1-G.first);return}
+  if(G.half===1){G.half=2;G.tl=[G.T,G.T];G.rr=G.tm.map(t=>t.rr);G.pow=ccRu(G,'p')?[1,1]:[0,0];G.fx=[{},{}];G.P.forEach(p=>p.sc=p.sk.includes('sc')?1:0);G.hand.forEach((h,s)=>{if(G.pile[s].length)h.push(G.pile[s].shift())});yield{e:'half'};yield*ccKick(G,1-G.first);return}
   if(G.score[0]===G.score[1]&&G.so)yield*ccSO(G);G.done=true;yield{e:'end'}}
 function* ccSO(G){yield{e:'so'};const pen=[0,0],sh=[0,1].map(s=>G.P.filter(p=>p.s===s&&!p.gk).sort((a,b)=>a.ti-b.ti));for(let i=0;i<20;i++){for(const s of [0,1]){const p=sh[s][i%sh[s].length],gk=G.P.find(q=>q.s!==s&&q.gk);gk.st=0;const aim=(yield{e:'ask',q:'aim',s,id:p.id,need:Math.max(2,p.ti-1),so:1})||'C',dv=(yield{e:'ask',q:'dive',s:1-s,id:gk.id,by:p.id,tell:ccRnd(G)<.55?aim:'LCR'[Math.floor(ccRnd(G)*3)],so:1})||{d:'C'};yield{e:'duel',id:p.id,gk:gk.id,aim,dive:dv.d,so:1};const a=ccD6(G),b=ccD6(G),ok=a>=Math.max(2,p.ti-1-(aim==='C'?1:0))&&(a===6||b<ccNeed(gk.sv,dv.d===aim?2:0));if(ok)pen[s]++;yield{e:'sotry',s,id:p.id,ok,pen:pen.slice(),v:a,w:b}}if(i>=2&&pen[0]!==pen[1])break}G.pen=pen}
 function* ccBegin(G){yield*ccKick(G,G.first)}
@@ -185,7 +189,8 @@ function ccOpts(G,p){const o=[];if(p.s!==G.side||p.did||p.st!==0)return o;const 
 /* ---------- l'ordinateur : il choisit une action à la fois ---------- */
 function ccVal(G,s,x,y){const d=ccGd(G,s,x,y);return .4*Math.exp(-Math.max(0,d-2.6)/4.2)}
 function ccHoldV(G,s,x,y){let th=0;for(const q of G.P)if(q.s!==s&&q.st===0&&!q.gk&&ccCh(q.x,q.y,x,y)-1<=q.mv)th++;return ccVal(G,s,x,y)*.62*Math.pow(.87,th)}
-function ccAI(G,lvl){const s=G.side,me=G.P.filter(p=>p.s===s),h=ccHold(G),lvN=lvl==null?2:lvl,last=G.tl[s]===1,noise=()=>lvN===0?(ccRnd(G)-.5)*.5:lvN===1?(ccRnd(G)-.5)*.16:0,LOSS=last?.02:.11;
+const ccMix=(G,l)=>l==null||l===Math.floor(l)?l:Math.floor(l)+(ccRnd(G)<l-Math.floor(l)?1:0);
+function ccAI(G,lvl){lvl=ccMix(G,lvl);const s=G.side,me=G.P.filter(p=>p.s===s),h=ccHold(G),lvN=lvl==null?2:lvl,last=G.tl[s]===1,noise=()=>lvN===0?(ccRnd(G)-.5)*.5:lvN===1?(ccRnd(G)-.5)*.16:0,LOSS=last?.02:.11;
   const fresh=me.filter(p=>!p.did&&p.st!==2&&p.left>0&&!p.moved);
   if(G.pow[s]&&lvN>0){const rc=G.tm[s].race,mine=h&&h.s===s;let go=false;if(rc==='lad')go=mine&&!h.did&&!h.gk&&me.some(r=>r!==h&&!r.did&&r.st===0&&ccCh(r.x,r.y,h.x,h.y)<=4)&&ccGd(G,s,h.x,h.y)<8;else if(rc==='hum')go=mine&&h.did&&ccGd(G,s,h.x,h.y)<6;else if(rc==='tro')go=G.P.filter(q=>q.s!==s&&!q.gk&&q.st===0&&me.some(t=>t.st===0&&ccCh(t.x,t.y,q.x,q.y)===1)).length>=(h&&h.s!==s?1:2);
     else if(rc==='lut')go=mine&&!h.did&&ccTz(G,s,h.x,h.y)>0||mine&&!h.did&&ccGd(G,s,h.x,h.y)<9&&ccGd(G,s,h.x,h.y)>4;else if(rc==='rob')go=mine&&!h.did&&!h.gk&&me.some(r=>r!==h&&!r.did&&ccInD(G,s,r.x,r.y));else if(rc==='dra')go=mine&&!h.did&&ccInD(G,s,h.x,h.y);else if(rc==='pou')go=h&&h.s!==s&&!h.gk&&me.some(t=>!t.did&&t.st===0&&ccCh(t.x,t.y,h.x,h.y)===1);else if(rc==='fan'||rc==='yet')go=G.tl[1-s]>0&&(!mine||me.every(t=>t.did||t.moved));if(go)return{a:'power'}}
@@ -215,8 +220,10 @@ function ccAI(G,lvl){const s=G.side,me=G.P.filter(p=>p.s===s),h=ccHold(G),lvN=lv
     for(const [c,r] of R0)if(r.p>.99){const x=c%G.W,y=(c-x)/G.W,v=ev(x,y)+noise()*.5;if(!b||v>b.v)b={v,c}}if(b&&b.v>v0+.03)return{a:'move',id:p.id,cell:b.c}}
   return{a:'end'}}
 /* réponses automatiques (ordinateur et simulations) */
-function ccAuto(G,q,lvl){if(q.q==='rr'){if(lvl===0||lvl===1&&ccRnd(G)<.4)return false;if(q.kind==='pick'||q.kind==='pass'||q.kind==='shot'||q.kind==='drib'||q.kind==='sprint'&&G.ball.o===q.id)return true;return q.kind==='bump'||q.kind==='tack'&&ccGd(G,1-q.s,G.ball.x,G.ball.y)<5}if(q.q==='aim'){if(q.need>=5||lvl===0&&ccRnd(G)<.6)return 'C';const r=ccRnd(G);return r<.4?'L':r<.8?'R':'C'}
+function ccAuto(G,q,lvl){lvl=ccMix(G,lvl);if(q.q==='rr'){if(lvl===0||lvl===1&&ccRnd(G)<.4)return false;if(q.kind==='pick'||q.kind==='pass'||q.kind==='shot'||q.kind==='drib'||q.kind==='sprint'&&G.ball.o===q.id)return true;return q.kind==='bump'||q.kind==='tack'&&ccGd(G,1-q.s,G.ball.x,G.ball.y)<5}if(q.q==='aim'){if(q.need>=5||lvl===0&&ccRnd(G)<.6)return 'C';const r=ccRnd(G);return r<.4?'L':r<.8?'R':'C'}
   if(q.q==='dive'){const H=G.aimH[1-q.s].slice(0,-1),c={L:0,C:0,R:0};H.forEach(a=>c[a]++);const f=Object.keys(c).sort((a,b)=>c[b]-c[a])[0],r=ccRnd(G);return {d:lvl===0?'C':lvl===2&&H.length>1&&r<.45?f:'LCR'[Math.floor(ccRnd(G)*3)],el:lvl>0&&G.mo[q.s]>0&&(lvl===2||r<.5)}}
   if(q.q==='bump')return q.best;if(q.q==='pc')return G.P[q.id].ti<=3?'flick':'frappe';if(q.q==='form')return lvl===0?0:G.score[q.s]<G.score[1-q.s]?1:G.score[q.s]>G.score[1-q.s]&&G.half===2?2:0;return 0}
 function ccDrive(G,gen,lvls,log){let r=gen.next();while(!r.done){const e=r.value;if(log)log(e);r=gen.next(e.e==='ask'?ccAuto(G,e,lvls[e.s]):undefined)}}
-function ccSim(lv,a,b,seed,lvls,log,arena){const G=ccNew(lv,a,b,{seed,first:seed&1,arena});lvls=lvls||[2,2];ccDrive(G,ccBegin(G),lvls,log);let n=0;while(!G.done&&n++<3000)ccDrive(G,ccAct(G,ccAI(G,lvls[G.side])),lvls,log);G.n=n;return G}
+/* le coach place les joueurs qui n'ont pas bougé : uniquement des déplacements sûrs, jamais le porteur */
+function ccPlaceNext(G){const s=G.side,h=ccHold(G);for(let i=0;i<9;i++){const c=JSON.parse(JSON.stringify(G)),A=ccAI(c,2);if(A.a!=='move'||h&&A.id===h.id||A.id==null)return null;const p=G.P[A.id],r=ccReach(G,p).get(A.cell);if(r&&r.p>.99)return A;p.moved=true}return null}
+function ccSim(lv,a,b,seed,lvls,log,arena,ru){const G=ccNew(lv,a,b,{seed,first:seed&1,arena,ru});lvls=lvls||[2,2];ccDrive(G,ccBegin(G),lvls,log);let n=0;while(!G.done&&n++<3000)ccDrive(G,ccAct(G,ccAI(G,lvls[G.side])),lvls,log);G.n=n;return G}
