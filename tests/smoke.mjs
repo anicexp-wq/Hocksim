@@ -105,5 +105,24 @@ async function page(w,h){const pg=await browser.newPage({viewport:{width:w,heigh
   await ev(()=>{closeModal();startMatch();closeModal()});await pg.waitForTimeout(600);ok(await ev(()=>ui.match&&ui.match.warmB&&S.warm.used),'échauffement : bonus appliqué au match');await ev(()=>{closeModal();finishFast()});await pg.waitForTimeout(1000);
   await ev(()=>{closeModal();ui.ivPend=null;openAnthem()});await pg.locator('.anc[data-x="5"][data-y="2"]').click();await pg.click('[data-act="ansave"]');ok(await ev(()=>S.anthem&&S.anthem.g.length>0),'hymne : enregistré');
   ok(pg.errs.length===0,'nouveautés v111 sans erreur '+(pg.errs[0]||''));await pg.close()}
+/* 13. v112 : Crosses & Créatures joué au doigt */
+{const pg=await page(390,844);const ev=(f,a)=>pg.evaluate(f,a);const idle=async()=>{for(let i=0;i<200;i++){const q=await ev(()=>{const b=document.querySelector('#ccpan [data-ans]');if(b){b.click();return 1}return CX&&!CX.busy&&CX.G.kind!==undefined&&(CX.ais[CX.G.side]==null)?2:CX?0:3});if(q>=2)return;await pg.waitForTimeout(40)}};
+  const tap=async(x,y)=>{const p=await ev(([x,y])=>{const r=document.querySelector('#cccv').getBoundingClientRect(),q=CX.geo.at(x,y);return [r.left+q[0],r.top+q[1]]},[x,y]);await pg.mouse.click(p[0],p[1]);await pg.waitForTimeout(60)};
+  await ev(()=>openCC());await pg.click('[data-cc="dz"]');await pg.click('[data-cc="dzgo"][data-v="0"]');await pg.waitForTimeout(200);await tap(4,3);if(await ev(()=>CX.sel==null))await tap(4,3);await pg.click('[data-cc="goal"]');await pg.click('[data-cc="shoot"]');await pg.waitForTimeout(400);ok(await ev(()=>S.cc.dz[0]===1),'créatures : 1er défi réussi au doigt');
+  await pg.click('[data-cc="home"],[data-cc="dz"]');await ev(()=>{openCC()});await pg.click('[data-cc="quick"]');await pg.click('[data-cc="race"][data-w="a"][data-v="lad"]');await pg.click('[data-cc="race"][data-w="b"][data-v="tro"]');await pg.click('[data-cc="go"]');await idle();
+  ok(await ev(()=>CX.G.tm[0].race==='lad'&&CX.G.P.filter(p=>p.s===0).length===6),'créatures : match des Ladies lancé');
+  const mv=await ev(()=>{const G=CX.G;for(const p of G.P)if(p.s===0&&!p.gk&&!p.did&&p.id!==G.ball.o){for(const [k,n] of ccReach(G,p))if(n.p>.99&&!ccAt(G,k%G.W,Math.floor(k/G.W)+1))return {id:p.id,from:[p.x,p.y],to:[k%G.W,Math.floor(k/G.W)]}}});
+  await ev(id=>ccSelect(id),mv.id);await tap(...mv.to);await pg.waitForTimeout(200);ok(await ev(m=>CX.G.P[m.id].x===m.to[0]&&CX.G.P[m.id].y===m.to[1],mv),'créatures : déplacement en touchant une case');
+  await pg.click('[data-cc="undo"]');ok(await ev(m=>CX.G.P[m.id].x===m.from[0]&&CX.G.P[m.id].y===m.from[1],mv),'créatures : annuler remet le joueur');
+  await pg.click('[data-cc="hint"]');await pg.click('[data-cc="see"]');await ev(id=>ccSelect(id),mv.id);await tap(...mv.to);await pg.waitForTimeout(150);
+  await pg.click('[data-cc="pause"]');await pg.click('#ccpause [data-cc="home"]');ok(await ev(()=>!!S.cc.m),'créatures : match gardé en quittant');await pg.click('[data-cc="resume"]');await pg.waitForTimeout(200);ok(await ev(m=>CX.G.P[m.id].x===m.to[0],mv),'créatures : match repris au même endroit');
+  await pg.click('[data-cc="back"]');ok(await ev(()=>CX.used===true),'créatures : retour dans le temps');
+  for(let i=0;i<60;i++){await idle();const d=await ev(()=>!CX||CX.G.done);if(d)break;await ev(()=>{if(CX&&!CX.busy){const A=ccAI(CX.G,2);ccSelect(A.id!=null?A.id:null);ccDo(A)}});i-=.8}
+  ok(await ev(()=>S.cc.n===1&&!!document.querySelector('.ccres')&&!S.cc.m),'créatures : match entier jusqu’au résultat');
+  await ev(()=>{ccChoose.p=null;openLg()});await pg.click('[data-cc="race"][data-w="a"][data-v="hum"]');await pg.click('[data-cc="go"]');ok(await ev(()=>S.cc.lg.ps.some(p=>p.star)||!S.heroMode),'créatures : le joueur ⭐ est dans la ligue');
+  for(let g=0;g<10;g++){if(await ev(()=>S.cc.lg.done))break;await ev(()=>{ccLgPlay();CX.ais=[2,2]});for(let i=0;i<900;i++){await pg.waitForTimeout(30);if(await ev(()=>!CX))break;await ev(()=>{const b=document.querySelector('#ccpan [data-ans]');if(b)b.click()})}}
+  ok(await ev(()=>S.cc.lg.done&&S.cc.hist.length===1&&S.cc.lg.tab.every(t=>t.p===7)),'créatures : saison de ligue complète');
+  await ev(()=>{const p=S.cc.lg.ps.find(ccUp)||S.cc.lg.ps[1];p.xp=Math.max(p.xp,80);openLg()});await pg.click('[data-cc="lgup"]');await pg.click('[data-cc="lgsk"]');ok(await ev(()=>S.cc.lg.ps.some(p=>p.sk.length)),'créatures : un joueur gagne un pouvoir');
+  await ev(()=>ccQuit());ok(await ev(()=>!document.querySelector('#ccr')&&!CX),'créatures : quitter revient au jeu');ok(pg.errs.length===0,'créatures sans erreur '+(pg.errs[0]||''));await pg.close()}
 await browser.close();
 console.log(fails?`\n${fails} test(s) en échec`:'\nTous les tests passent ✔');process.exit(fails?1:0);

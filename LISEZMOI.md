@@ -22,6 +22,7 @@ et met à jour la version du cache dans `sw.js`. La nouvelle version s'affiche �
 | `src/index.template.html` | page HTML (structure, emplacements du style et du code) |
 | `src/css/styles.css` | tout le style |
 | `src/js/NN-nom.js` | le code, découpé en modules thématiques, **assemblés dans l'ordre des numéros** (moteur de match, mode pilote, manette, 3D, caméra, règles…) |
+| `src/js/54-creatures-moteur.js`, `55-creatures-ecran.js` | Crosses & Créatures : règles sans affichage (simulables), puis écran, ligue et défis. `node tests/creatures.mjs` vérifie les défis et l’équilibre des peuples |
 | `src/vendor/three.min.js` | moteur 3D (three.js r160), chargé seulement quand la vue 3D réelle est utilisée |
 | `src/pwa/` | morceaux propres à l'appli installée (manifeste, bouton Installer, hors ligne) |
 | `build.mjs` | assemble tout : `index.html` (appli) et `dist/hockey-manager.html` (version un seul fichier) |

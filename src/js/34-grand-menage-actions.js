@@ -280,6 +280,7 @@ document.addEventListener('click',e=>{
   else if(a==='ivskip'){ui.ivPend=null;closeModal()}
   else if(a==='spopen'){openSponsors()}
   else if(a==='spsign'){spSign(v)}
+  else if(a==='ccopen'){openCC()}
   else if(a==='gkopen'){openGK()}
   else if(a==='gkgo'){gkStart(v)}
   else if(a==='inopen'){openIndoor()}
