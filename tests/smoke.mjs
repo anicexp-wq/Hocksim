@@ -8,6 +8,8 @@ const ok=(c,m)=>{console.log((c?'✔ ':'✘ ')+m);if(!c)fails++};
 async function page(w,h){const pg=await browser.newPage({viewport:{width:w,height:h}});pg.errs=[];pg.on('pageerror',e=>pg.errs.push(String(e.stack||e).slice(0,300)));
   await pg.goto(FILE);await pg.click('#startBtn');await pg.waitForTimeout(400);
   await pg.evaluate(()=>{closeModal();G3.pref=false;S.storyOff=true;S.tipsOff=true;S.gp99=1;ui._rivPre=true;ui._dream=true});return pg}
+/* attend vraiment qu'une condition devienne vraie (les machines de GitHub sont plus lentes) */
+const until=async(f,ms=20000)=>{const t=Date.now();while(Date.now()-t<ms){if(await f())return true;await new Promise(r=>setTimeout(r,150))}return false};
 /* 1. un match démarre et tourne sans erreur */
 {const pg=await page(390,844);await pg.evaluate(()=>{S.pilot=true;startMatch();closeModal()});await pg.waitForTimeout(4000);
   const r=await pg.evaluate(()=>[!!ui.match,ui.match.running,ui.match.min]);ok(r[0]&&r[1],'match en direct démarre (minute '+r[2]+')');ok(pg.errs.length===0,'aucune erreur pendant le match '+(pg.errs[0]||''));
@@ -81,7 +83,7 @@ async function page(w,h){const pg=await browser.newPage({viewport:{width:w,heigh
   await ev(()=>{S.pilot=true;startMatch();closeModal()});await pg.waitForTimeout(2200);
   let k=0;for(let tr=0;tr<12&&k<2;tr++){await ev(()=>{const M=ui.match,E=M.eng,pl=tcS().plays[0];M.q=[];E.combo=null;E.ball.own={s:'u',i:pl.pass[0]};E.ball.fl=null;M.combiUsed={};useCombi()});for(let i=0;i<20;i++){await pg.waitForTimeout(300);k=Math.max(k,await ev(()=>{const C=ui.match.eng.combo;return C?C.k:(ui.match.eng.cwatch?9:-1)}))}}
   ok(k>=2,'tableau du coach : la combinaison enchaîne les passes en vrai ('+k+')');
-  await ev(()=>{const M=ui.match;M.us++;M.scorers=M.scorers||[];M.scorers.push(S.lineup[5])});await pg.waitForTimeout(1500);ok(await ev(()=>albAll().then(a=>a.some(x=>x.kind==='goal'))),'album : la photo du but est enregistrée');
+  await ev(()=>{const M=ui.match;M.us++;M.scorers=M.scorers||[];M.scorers.push(S.lineup[5])});ok(await until(()=>ev(()=>albAll().then(a=>a.some(x=>x.kind==='goal')))),'album : la photo du but est enregistrée');
   await ev(()=>{closeModal();finishFast()});await pg.waitForTimeout(1200);await ev(()=>{closeModal();const c=JSON.parse(JSON.stringify(S));c.teams[0].name='Les Loups';localStorage.setItem(SLOTS.u10.key,JSON.stringify(c));openFamCup()});
   await pg.click('[data-act="fcplay"]');await pg.waitForTimeout(900);ok(await ev(()=>ui.match&&ui.match.special==='fam'&&ui.match.opp.name==='Les Loups'),'coupe de la famille : match contre l’autre partie');
   await ev(()=>{closeModal();finishFast()});await pg.waitForTimeout(1200);ok(await ev(()=>Object.keys(fcLoad().res).length===1),'coupe de la famille : résultat enregistré');
@@ -99,7 +101,7 @@ async function page(w,h){const pg=await browser.newPage({viewport:{width:w,heigh
   await ev(()=>{closeModal();inCreate();inPlay()});await pg.waitForTimeout(900);ok(await ev(()=>ui.match&&ui.match.indoor),'salle : match en salle lancé');
   ok(await ev(()=>{const M=ui.match,E=M.eng;if(!E)return true;const c=E.u[4];c.y=.3;E.ball.own={s:'u',i:4};engOut(M);return E.ball.own&&E.ball.own.s==='u'&&c.y>1}),'salle : la balle rebondit sur la balustrade');
   await ev(()=>{closeModal();finishFast()});await pg.waitForTimeout(1200);await ev(()=>{closeModal();ui.ivPend=null;qzStart(12)});for(let i=0;i<8;i++){await pg.click('[data-act="qzans"]');await pg.click('[data-act="qznext"]')}ok(await ev(()=>S.quiz.n===1),'quiz : 8 questions jouées');
-  await ev(()=>openRealCard());await pg.setInputFiles('#rcin',{name:'me.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==','base64')});await pg.waitForFunction(()=>RC.img,null,{timeout:15000});await pg.click('[data-act="rcsave"]');await pg.waitForFunction(()=>albAll().then(a=>a.some(x=>x.kind==='photo')),null,{timeout:15000}).catch(()=>0);
+  await ev(()=>openRealCard());await pg.setInputFiles('#rcin',{name:'me.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==','base64')});await pg.waitForFunction(()=>RC.img,null,{timeout:15000});await pg.click('[data-act="rcsave"]');await until(()=>ev(()=>albAll().then(a=>a.some(x=>x.kind==='photo'))));await pg.waitForTimeout(500);
   ok(await ev(()=>albAll().then(a=>a.some(x=>x.kind==='photo'))),'vraie carte : enregistrée dans l’album');
   await ev(()=>{closeModal();wuStart()});for(let i=0;i<60&&!(await ev(()=>S.warm&&S.warm.d===today()));i++){await ev(()=>{if(WUS)WUS.t=0});await pg.waitForTimeout(120)}ok(await ev(()=>S.warm&&S.warm.d===today()&&!S.warm.used),'échauffement : terminé, bonus en attente');
   await ev(()=>{closeModal();startMatch();closeModal()});await pg.waitForTimeout(600);ok(await ev(()=>ui.match&&ui.match.warmB&&S.warm.used),'échauffement : bonus appliqué au match');await ev(()=>{closeModal();finishFast()});await pg.waitForTimeout(1000);
