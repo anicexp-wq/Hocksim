@@ -1,13 +1,13 @@
 /* ======================= MATCH À 2 EN DIRECT (écran) : côte à côte (téléphone couché) ou face à face (posé à plat) ======================= */
 let VS=null;const VSK=['#2FA8FF','#FF4F9E'],VS_LV=['Facile','Moyen','Fort'];
 const vsJ=(k,d)=>{try{return JSON.parse(LS.getItem(k)||'null')||d}catch(e){return d}},vsPut=(k,o)=>{try{LS.setItem(k,JSON.stringify(o))}catch(e){}};
-function vsKid(k){const T=duoTeam(k),h=T.hero&&dById(T,T.hero);return {k,cat:SLOTS[k].cat,T,h,name:h?first(h):SLOTS[k].cat,color:T.color}}
-const vsRk={u12:2,u10:1,u8:0};
-function vsOpt(){const ks=Object.keys(SLOTS),o=vsJ('hmj-vs',null)||{a:SLOT,b:ks.find(k=>k!==SLOT&&slotData(k))||ks.find(k=>k!==SLOT),mode:'vs',n:6,half:120,bonus:1,lv:1,help:null};if(!SLOTS[o.a])o.a=ks[0];if(!SLOTS[o.b])o.b=ks[1];return o}
+function vsKid(k){const T=duoTeam(k),h=T.hero&&dById(T,T.hero);return {k,cat:SLOTS[k].cat,T,h,name:k==='test'?'Test':h?first(h):SLOTS[k].cat,color:T.color}}
+const vsRk={test:2,u12:2,u10:1,u8:0};
+function vsOpt(){const ks=slotKs(),o=vsJ('hmj-vs',null)||{a:SLOT,b:ks.find(k=>k!==SLOT&&slotData(k))||ks.find(k=>k!==SLOT),mode:'vs',n:6,half:120,bonus:1,lv:1,help:null};if(!SLOTS[o.a])o.a=ks[0];if(!SLOTS[o.b])o.b=ks[1];return o}
 const vsHelpD=o=>o.mode==='coop'?[o.a,o.b].map(k=>2-vsRk[k]):[Math.max(0,vsRk[o.b]-vsRk[o.a]),Math.max(0,vsRk[o.a]-vsRk[o.b])];
 /* ---------- menu ---------- */
-function openVs(){const o=openVs.o=openVs.o||vsOpt();if(o.a===o.b)o.b=Object.keys(SLOTS).find(k=>k!==o.a);const A=vsKid(o.a),B=vsKid(o.b),hp=o.help||vsHelpD(o),H=vsJ('hmj-duel',{}),key=[o.a,o.b].sort().join('|'),h=H[key],hc=H['c|'+key],m=$('#modal');m.hidden=false;
-  const seg=(k,L,c)=>`<div class="seg sm">${L.map(([v,l])=>`<button data-act="vso" data-v="${k}:${v}" aria-pressed="${String(v)===String(c)}">${l}</button>`).join('')}</div>`,who=(k,K,c)=>`<div class="vskid" style="--c:${c}"><small>Joueur ${k==='a'?1:2}</small><div class="fg">${K.h?figSVG({color:K.color,num:K.h.num,seed:K.h.id+K.h.name,look:K.h.look}):'🏑'}</div><b>${esc(K.name)}</b>${seg(k,Object.keys(SLOTS).map(s=>[s,SLOTS[s].cat]),o[k])}<small>Coup de pouce</small>${seg('h'+(k==='a'?0:1),[[0,'Non'],[1,'+'],[2,'++']],hp[k==='a'?0:1])}</div>`;
+function openVs(){const o=openVs.o=openVs.o||vsOpt();if(o.a===o.b)o.b=slotKs().find(k=>k!==o.a);const A=vsKid(o.a),B=vsKid(o.b),hp=o.help||vsHelpD(o),H=vsJ('hmj-duel',{}),key=[o.a,o.b].sort().join('|'),h=H[key],hc=H['c|'+key],m=$('#modal');m.hidden=false;
+  const seg=(k,L,c)=>`<div class="seg sm">${L.map(([v,l])=>`<button data-act="vso" data-v="${k}:${v}" aria-pressed="${String(v)===String(c)}">${l}</button>`).join('')}</div>`,who=(k,K,c)=>`<div class="vskid" style="--c:${c}"><small>Joueur ${k==='a'?1:2}</small><div class="fg">${K.h?figSVG({color:K.color,num:K.h.num,seed:K.h.id+K.h.name,look:K.h.look}):'🏑'}</div><b>${esc(K.name)}</b>${seg(k,slotKs().map(s=>[s,slotLb(s)]),o[k])}<small>Coup de pouce</small>${seg('h'+(k==='a'?0:1),[[0,'Non'],[1,'+'],[2,'++']],hp[k==='a'?0:1])}</div>`;
   m.innerHTML=`<div class="box mid fit vsmenu" role="dialog" aria-modal="true" aria-label="Match à 2"><button class="mx" data-act="closeinfo" aria-label="Fermer">✕</button><h2>👬 Match à 2, en direct</h2>
    ${seg('mode',[['vs','⚔️ L’un contre l’autre'],['coop','🤝 Ensemble']],o.mode)}
    <div class="vskids">${who('a',A,VSK[0])}<b class="v">${o.mode==='vs'?'VS':'+'}</b>${who('b',B,VSK[1])}</div>

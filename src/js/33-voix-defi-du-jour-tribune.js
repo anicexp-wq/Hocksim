@@ -41,7 +41,7 @@ function dailySaveRec(r){try{LS.setItem('hmj-daily',JSON.stringify(r))}catch(e){
 function dailyOpp(){const ids=divIds(S.div).filter(id=>id!==0&&!team(id).special);return ids.length?ids[Math.abs(hsh('opp'+dayKey()))%ids.length]:1}
 function dailyText(sc){return sc.t.replace('{r}',sc.left)}
 function openDaily(){const sc=dailyToday(),R0=dailyRec(),d=(R0.days||{})[sc.key]||{},me=d[SLOT],wk=(R0.weeks||{})[weekKey()]||{},opp=team(dailyOpp()),m=$('#modal');m.hidden=false;
-  const fam=Object.entries(SLOTS).map(([k,v])=>{const r=d[k],w=wk[k]||0;return `<tr><td><b>${v.cat}</b></td><td>${r?(r.ok?'✅ réussi':`❌ ${r.tries} essai${r.tries>1?'s':''}`):'—'}</td><td>${'🏅'.repeat(Math.min(5,w))}${w>=5?' Champion !':` ${w}/5`}</td></tr>`}).join('');
+  const fam=slotKs().map(k=>{const v={cat:slotLb(k)};const r=d[k],w=wk[k]||0;return `<tr><td><b>${v.cat}</b></td><td>${r?(r.ok?'✅ réussi':`❌ ${r.tries} essai${r.tries>1?'s':''}`):'—'}</td><td>${'🏅'.repeat(Math.min(5,w))}${w>=5?' Champion !':` ${w}/5`}</td></tr>`}).join('');
   m.innerHTML=`<div class="box mid fit" role="dialog" aria-modal="true" aria-label="Défi du jour"><div class="row" style="justify-content:space-between;flex:none"><h2>📅 Défi du jour</h2><button class="btn sm" data-act="closeinfo">Fermer</button></div>
    <div class="dailyc"><span class="dic">${sc.ic}</span><p><b>${esc(dailyText(sc))}</b></p><small>Adversaire : ${esc(opp?opp.name:'?')} · Un nouveau défi chaque jour.</small></div>
    ${me&&me.ok?'<p class="hint">✅ Déjà réussi aujourd’hui ! Tu peux rejouer pour le plaisir (la récompense ne compte qu’une fois).</p>':'<p class="hint">Récompense : <b>+40 🪙</b> · 5 défis réussis dans la semaine = 🏅 poster « Champion de la semaine » pour le vestiaire.</p>'}

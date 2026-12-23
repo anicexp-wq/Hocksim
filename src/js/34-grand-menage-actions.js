@@ -47,7 +47,7 @@ const FEAT=[
  {k:'backup',h:'famille',ic:'💾',n:'Sauvegarde',d:'Garde une copie de tes parties.',at:0,act:'backup'},
  {k:'settings',h:'famille',ic:'⚙️',n:'Réglages',d:'Son, difficulté, moteur de match, temps d’écran…',at:0,act:'settings'},
  {k:'reset',h:'famille',ic:'🗑️',n:'Recommencer une partie',d:'Efface cette partie '+'(attention !)',at:0,act:'reset'}];
-const featOn=f=>(progP()>=f.at||TEST&&S&&S.tAll)&&(!f.show||f.show());
+const featOn=f=>progP()>=f.at&&(!f.show||f.show());
 function featsNew(){S.seenF=S.seenF||{};return FEAT.filter(f=>f.n&&progP()>=f.at&&(!f.show||f.show())&&!S.seenF[f.k])}
 function hubsMigrate(){if(!S||S.uiv)return;S.uiv=1;S.seenF={};S.openF={};FEAT.forEach(f=>{if(progP()>=f.at){S.seenF[f.k]=1;S.openF[f.k]=1}});S.cm={club:1,match:1,team:1,train:1}}
 function hubBadge(h){const L=FEAT.filter(f=>f.h===h&&featOn(f));const nw=L.filter(f=>f.n&&!(S.openF||{})[f.k]).length;
@@ -56,7 +56,7 @@ function hubBadge(h){const L=FEAT.filter(f=>f.h===h&&featOn(f));const nw=L.filte
 function hubGridHTML(){return `<div class="hubgrid">${Object.entries(HUBS).map(([k,[ic,n,d]])=>`<button class="hubt" data-act="hub" data-v="${k}"><span class="hic">${ic}</span><b>${n}</b><small>${d}</small>${hubBadge(k)}</button>`).join('')}</div>`}
 function openHub(h){const [ic,n]=HUBS[h],P=progP(),m=$('#modal');S.openF=S.openF||{};S.seenF=S.seenF||{};
   const items=FEAT.filter(f=>f.h===h&&(!f.show||f.show()));
-  const body=items.map(f=>{if(P<f.at&&!(TEST&&S.tAll)){const j=f.at-P;return f.n?`<div class="hubi lock"><span>🔒</span><div><b>${esc(f.n)}</b><small>S’ouvre dans ${j} journée${j>1?'s':''}</small></div></div>`:''}
+  const body=items.map(f=>{if(P<f.at){const j=f.at-P;return f.n?`<div class="hubi lock"><span>🔒</span><div><b>${esc(f.n)}</b><small>S’ouvre dans ${j} journée${j>1?'s':''}</small></div></div>`:''}
     const nw=f.n&&!S.openF[f.k];S.openF[f.k]=1;S.seenF[f.k]=1;
     if(f.html){const hh=f.html();return hh?`<div class="hubblk">${hh}</div>`:''}
     const bd=f.badge?f.badge():'';return `<button class="hubi" data-act="${f.act}"${f.v?` data-v="${f.v}"`:''}><span>${f.ic}</span><div><b>${esc(f.n)}${nw?' <em class="newp">NOUVEAU</em>':''}</b><small>${esc(f.d)}</small></div>${bd?`<i class="hbd">${esc(String(bd))}</i>`:''}</button>`}).join('');
@@ -138,7 +138,6 @@ document.addEventListener('click',e=>{
   else if(a==='autosub'){S.autoSub=v;if(ui.match){const el=$('#autoSeg');if(el)el.innerHTML=autoSubSeg();if($('#editor'))refreshEditor();say(ui.match.shownMin||0,`Changements automatiques : ${AUTOSUB[v][0].toLowerCase()}.`,'info')}else{save();refreshEditor()}}
   else if(a==='pause'){if(ui.match&&!ui.match.done&&!ui.hm&&!PCG)openBreak('pause')}
   else if(a==='pclive'){S.pcLive=v==='1';save();refreshEditor()}
-  else if(/^test/.test(a)&&testClick(a,v)){}
   else if(a==='slot-sw'){switchSlot(v)}
   else if(a==='pview'){ui.pview=v;render()}
   else if(a==='gstyle'){if(STYLE===v)return;const inLook=!!$('.lookbox');const inSet=!!$('#modal .box[aria-label="Réglages"]');setStyle(v);L3.roster=null;render();if(inLook)openLook();else if(inSet)openSettings();toast(v==='manga'?'⚡ Style manga activé':v==='cartoon'?'🎨 Style cartoon activé':'🖍️ Style classique activé')}

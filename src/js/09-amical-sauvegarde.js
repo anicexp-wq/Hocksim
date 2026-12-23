@@ -2,7 +2,7 @@
 function loadSlot(k){try{const r=LS.getItem(SLOTS[k].key);return r?JSON.parse(r):null}catch(e){return null}}
 function amicalOpts(){
   const o=[];
-  for(const k of Object.keys(SLOTS)){const st=k===SLOT?S:loadSlot(k);if(st&&st.teams&&st.players)o.push({id:'s:'+k,label:`${SLOTS[k].cat} · ${st.teams[0].name} (ma partie)`,team:()=>soTeamSave(st)})}
+  for(const k of slotKs()){const st=k===SLOT?S:loadSlot(k);if(st&&st.teams&&st.players)o.push({id:'s:'+k,label:`${slotLb(k)} · ${st.teams[0].name} (ma partie)`,team:()=>soTeamSave(st)})}
   CLUBS.forEach(c=>o.push({id:'c:'+c[0],label:c[0],team:()=>soTeamAI({name:c[0],color:c[1],att:DIVSTR[c[2]],gk:DIVSTR[c[2]]},true)}));
   return o;
 }
@@ -87,7 +87,7 @@ function restoreBackup(txt){
   let o; try{const t=txt.trim();o=JSON.parse(t.startsWith('{')?t:b64d(t))}catch(e){return bkMsg('Code ou fichier illisible.')}
   if(!o||o.app!=='hockey-manager-junior'||!o.slots) return bkMsg('Ce n’est pas une sauvegarde Hockey Manager Junior.');
   if(!confirm('Remplacer les parties de cet appareil par cette sauvegarde ?')) return;
-  for(const k of Object.keys(SLOTS)){try{if(o.slots[k])LS.setItem(SLOTS[k].key,o.slots[k]);else LS.removeItem(SLOTS[k].key)}catch(e){}}
+  for(const k of Object.keys(SLOTS)){try{if(o.slots[k])RLS.setItem(SLOTS[k].key,o.slots[k]);else if(k!=='test')RLS.removeItem(SLOTS[k].key)}catch(e){}}
   SLOT=SLOTS[o.slot]?o.slot:'u12'; try{LS.setItem('hmj-slot',SLOT)}catch(e){}
   S=load(); migrate(); ui.tab='club'; closeModal(); render(); toast('💾 Sauvegarde chargée !');
 }

@@ -2,9 +2,9 @@
 const ALB={db:null,pend:null,m:null,sc:0,urls:[],filt:'all',season:null};
 function albDB(){if(ALB.db)return Promise.resolve(ALB.db);return new Promise((res,rej)=>{if(!window.indexedDB)return rej('no idb');const r=indexedDB.open('hmj-album',1);
   r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('ph')){const st=d.createObjectStore('ph',{keyPath:'id',autoIncrement:true});st.createIndex('slot','slot')}};r.onsuccess=()=>{ALB.db=r.result;res(ALB.db)};r.onerror=()=>rej(r.error)})}
-function albAll(){return albDB().then(d=>new Promise(res=>{const out=[];try{const q=d.transaction('ph').objectStore('ph').index('slot').openCursor(IDBKeyRange.only((TEST?'test-':'')+SLOT));q.onsuccess=()=>{const c=q.result;if(c){out.push(c.value);c.continue()}else res(out)};q.onerror=()=>res(out)}catch(e){res(out)}})).catch(()=>[])}
+function albAll(){return albDB().then(d=>new Promise(res=>{const out=[];try{const q=d.transaction('ph').objectStore('ph').index('slot').openCursor(IDBKeyRange.only(SLOT));q.onsuccess=()=>{const c=q.result;if(c){out.push(c.value);c.continue()}else res(out)};q.onerror=()=>res(out)}catch(e){res(out)}})).catch(()=>[])}
 function albTx(fn){return albDB().then(d=>new Promise(res=>{try{const tx=d.transaction('ph','readwrite');fn(tx.objectStore('ph'));tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}catch(e){res(false)}})).catch(()=>false)}
-async function albAdd(o){o.slot=(TEST?'test-':'')+SLOT;o.season=S.season||1;o.ts=Date.now();const ok=await albTx(st=>st.add(o));
+async function albAdd(o){o.slot=SLOT;o.season=S.season||1;o.ts=Date.now();const ok=await albTx(st=>st.add(o));
   const all=await albAll();if(all.length>90){const old=all.filter(x=>!x.fav).sort((a,b)=>a.ts-b.ts).slice(0,all.length-90);await albTx(st=>old.forEach(x=>st.delete(x.id)))}return ok}
 function albBlob(cv,q){return new Promise(res=>{try{cv.toBlob(b=>res(b),'image/jpeg',q||.82)}catch(e){res(null)}})}
 /* photo d'un but : on assemble l'image 3D + le calque 2D, dans la même image que celle qui vient d'être dessinée */

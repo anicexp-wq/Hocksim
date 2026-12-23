@@ -3,8 +3,8 @@ const FC_KEY='hmj-famcup';
 function fcLoad(){let F={};try{F=JSON.parse(LS.getItem(FC_KEY)||'{}')||{}}catch(e){}F.res=F.res||{};F.hist=F.hist||[];F.pend=F.pend||{};const mo=new Date().toISOString().slice(0,7);
   if(F.id&&F.id!==mo){const t=fcTable(F);if(Object.keys(F.res).length&&t[0])fcCrown(F,t[0].k,true)}if(F.id!==mo){F.id=mo;F.res={};F.done=false}return F}
 const fcSave=F=>{try{LS.setItem(FC_KEY,JSON.stringify(F))}catch(e){}};
-function fcSlots(){return Object.keys(SLOTS).filter(k=>{const d=slotData(k);return d&&d.teams&&d.players&&d.teams[0]})}
-function fcInfo(k){const d=slotData(k),H=d.heroMode&&d.players.find(p=>p.id===d.hero);return {k,cat:SLOTS[k].cat,team:d.teams[0].name,color:d.teams[0].color,hero:H?first(H):null,H,season:d.season||1}}
+function fcSlots(){return slotKs().filter(k=>{const d=slotData(k);return d&&d.teams&&d.players&&d.teams[0]})}
+function fcInfo(k){const d=slotData(k),H=d.heroMode&&d.players.find(p=>p.id===d.hero);return {k,cat:slotLb(k),team:d.teams[0].name,color:d.teams[0].color,hero:H?first(H):null,H,season:d.season||1}}
 function fcTable(F){const ks=fcSlots(),T={};ks.forEach(k=>T[k]={k,p:0,w:0,l:0,gf:0,ga:0,pts:0});
   Object.entries(F.res).forEach(([key,r])=>{const [h,a]=key.split('>');if(!T[h]||!T[a])return;const so=r.a===r.b;T[h].p++;T[a].p++;T[h].gf+=r.a;T[h].ga+=r.b;T[a].gf+=r.b;T[a].ga+=r.a;
     if(r.win){T[h].w++;T[a].l++;T[h].pts+=so?2:3;T[a].pts+=so?1:0}else{T[a].w++;T[h].l++;T[a].pts+=so?2:3;T[h].pts+=so?1:0}});
