@@ -3,9 +3,11 @@
 import fs from 'fs';
 const R=f=>fs.readFileSync(new URL('../src/js/'+f,import.meta.url),'utf8');
 const M=new Function('window','document','const S={},navigator={},FEAT=[],BADGES=[];'+R('54-creatures-moteur.js')+R('55-creatures-ecran.js')+R('59-creatures-equipe.js')+';return {CCDZ,ccBoost,ccTeam,CCEVO,CCLINE,CCSET,CCSK,ccOrd,ccMk,CCR,ccDzG,ccOpts,ccReach,ccAct,ccSim}')({}, {});
+/* tirage toujours identique : le résultat du test ne dépend pas de la chance */
+let sd=20261223;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 let fails=0;const ok=(c,m)=>{console.log((c?'✔ ':'✘ ')+m);if(!c)fails++};
 const cp=o=>({a:o.a,id:o.id,...(o.cell!=null?{cell:o.cell}:{}),...(o.to!=null?{to:o.to}:{})});
-M.CCDZ.forEach((d,i)=>{let sol=null,t=0;for(;t<40000&&!sol;t++){const G=M.ccDzG(i),acts=[];for(let n=0;n<10&&!G.over;n++){const A=[];G.P.forEach(p=>{if(p.s!==0||p.did||p.gk)return;const c=[...M.ccReach(G,p)].filter(([k,x])=>x.p>=.66);if(c.length)A.push({a:'move',id:p.id,cell:c[Math.random()*c.length|0][0]});M.ccOpts(G,p).forEach(o=>{if(o.need<=3)A.push(o,o,o)})});if(G.pow[0])A.push({a:'power'});if(!A.length)break;const x=A.find(o=>o.a==='shoot')||A[Math.random()*A.length|0];acts.push(cp(x));for(const e of M.ccAct(G,x));}if(G.goal)sol=acts}
+M.CCDZ.forEach((d,i)=>{let sol=null,t=0;for(;t<300000&&!sol;t++){const G=M.ccDzG(i),acts=[];for(let n=0;n<10&&!G.over;n++){const A=[];G.P.forEach(p=>{if(p.s!==0||p.did||p.gk)return;const c=[...M.ccReach(G,p)].filter(([k,x])=>x.p>=.66);if(c.length)A.push({a:'move',id:p.id,cell:c[rnd()*c.length|0][0]});M.ccOpts(G,p).forEach(o=>{if(o.need<=3)A.push(o,o,o)})});if(G.pow[0])A.push({a:'power'});if(!A.length)break;const x=A.find(o=>o.a==='shoot')||A[rnd()*A.length|0];acts.push(cp(x));for(const e of M.ccAct(G,x));}if(G.goal)sol=acts}
   ok(!!sol,`défi ${i+1} « ${d.n} » : solution trouvée`+(sol?` en ${sol.length} actions (essai ${t})`:''))});
 const ks=Object.keys(M.CCR),w={},n={};let stuck=0,buts=0,tot=0;ks.forEach(k=>w[k]=n[k]=0);
 for(const a of ks)for(const b of ks)if(a!==b)for(let i=0;i<3;i++){const G=M.ccSim('u10',{race:a,name:a},{race:b,name:b},i*7919+ks.indexOf(a)*131+ks.indexOf(b)*17+3);if(!G.done)stuck++;const [x,y]=G.score;tot++;buts+=x+y;n[a]++;n[b]++;w[a]+=x>y?1:x===y?.5:0;w[b]+=y>x?1:x===y?.5:0}

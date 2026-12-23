@@ -1,6 +1,6 @@
 /* ======================= U8, classement de la famille, Dream Team, aventure à choix, banc vivant ======================= */
 /* ---------- U8 : lecture à voix haute ---------- */
-const isU8=()=>catOf()==='U8';
+const isU8=()=>!window.__vs&&catOf()==='U8'; /* le match à 2 se joue toujours sur le grand terrain */
 function u8txt(t){return t.replace(/[Cc]orners? courts?/g,'coup franc').replace(/carton (vert|jaune)/g,'avertissement').replace(/Superbe arrêt de ([^ !.,]+)/g,'$1 bloque le tir').replace(/Arrêt du gardien/g,'Tir bloqué par la défense').replace(/[Aa]rrêt de ([^ !.,]+)/g,'$1 bloque le tir').replace(/devant lui…/g,'devant elle…').replace(/notre cercle/g,'notre camp').replace(/au bord du cercle/g,'près des buts').replace(/dans le cercle/g,'près des buts').replace(/du cercle/g,'des buts').replace(/du gardien/g,'du défenseur').replace(/le gardien/g,'la défense').replace(/Le gardien/g,'La défense').replace(/ est fatigué\b/g,' est fatiguée')}
 function readOn(){return S&&(S.readAloud??isU8())}
 function readText(el){const t=(el.innerText||'').replace(/[🔊✕]/g,'').replace(/\s+/g,' ').trim();if(!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.slice(0,600));u.lang='fr-FR';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}

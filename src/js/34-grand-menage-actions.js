@@ -6,7 +6,7 @@ const FEAT=[
  {k:'coupe',h:'match',at:0,html:()=>S.cup?cupHTML():''},
  {k:'bannersM',h:'match',at:0,html:()=>[natBanner(),S.seasonDone?'':bossBannerHTML(),euroBannerHTML(),worldBannerHTML(),schoolBannerHTML()].join('')},
  {k:'daily',h:'match',ic:'📅',n:'Défi du jour',d:'Un scénario différent chaque jour.',at:1,act:'daily',badge:()=>{const d=(dailyRec().days||{})[dayKey()]||{};return d[SLOT]&&d[SLOT].ok?'✔ réussi':'nouveau'}},
- {k:'amical',h:'match',ic:'🤝',n:'Amical à 2',d:'Deux joueurs sur le même téléphone.',at:5,act:'amical'},
+ {k:'amical',h:'match',ic:'👬',n:'Match à 2',d:'En direct, à deux sur le même téléphone : l’un contre l’autre ou ensemble.',at:5,act:'amical'},
  {k:'coop',h:'match',ic:'👬',n:'Match des frères',d:'Joue avec le joueur ⭐ de l’autre partie.',at:5,act:'coop',show:()=>otherHero()&&S.heroMode&&!S.seasonDone},
  {k:'mini',h:'match',ic:'🧸',n:'Mini-hockey',d:'Un jeu tout simple pour les plus petits.',at:5,act:'mini'},
  {k:'tour',h:'match',ic:'🗺️',n:'Tournée mondiale',d:'Un pays toutes les 2 journées, des autocollants à gagner.',at:7,act:'tour'},
@@ -352,7 +352,7 @@ document.addEventListener('click',e=>{
   else if(a==='vtab'){openVest(v)}
   else if(a==='vbuy'){vestBuy(b.dataset.c,v)}
   else if(a==='setcom'){S.comLvl=+v;S.comLive=+v>0;save();openSettings()}
-  else if(a==='amical'){openDuoIntro()}
+  else if(/^(amical$|vs)/.test(a)&&vsClick(a,v)){}
   else if(a==='dstart'){if(D)clearTimeout(D.timer);duoCloseSheet();startDuo()}
   else if(a==='dexit'){duoExit()}
   else if(a==='dquit'){if(confirm('Arrêter le match amical ?'))duoExit()}

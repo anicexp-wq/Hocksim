@@ -18,5 +18,7 @@ jobs:
           git diff --exit-code index.html sw.js || (echo "::error::index.html n'est pas à jour : lance « node build.mjs » puis valide" && exit 1)
       - name: Règles de Crosses & Créatures (défis, équilibre)
         run: node tests/creatures.mjs
+      - name: Moteur du match à 2
+        run: node tests/duel.mjs
       - name: Tests du jeu
         run: node tests/smoke.mjs
