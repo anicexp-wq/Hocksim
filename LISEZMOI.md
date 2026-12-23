@@ -22,7 +22,7 @@ et met à jour la version du cache dans `sw.js`. La nouvelle version s'affiche �
 | `src/index.template.html` | page HTML (structure, emplacements du style et du code) |
 | `src/css/styles.css` | tout le style |
 | `src/js/NN-nom.js` | le code, découpé en modules thématiques, **assemblés dans l'ordre des numéros** (moteur de match, mode pilote, manette, 3D, caméra, règles…) |
-| `src/js/54-creatures-moteur.js`, `55-creatures-ecran.js`, `56-creatures-3d.js`, `57-creatures-figurines.js`, `58-creatures-arenes.js`, `59-creatures-equipe.js`, `60-creatures-effets.js` | Crosses & Créatures : règles sans affichage (simulables), puis écran, Aventure, ligue et défis, puis animation 3D, sculpture des personnages, décors, équipe permanente (expérience, évolutions) et effets de bagarre et de pouvoirs. `node tests/creatures.mjs` vérifie les défis et l’équilibre des peuples |
+| `src/js/54-creatures-moteur.js`, `55-creatures-ecran.js`, `56-creatures-3d.js`, `57-creatures-figurines.js`, `58-creatures-arenes.js`, `59-creatures-equipe.js`, `60-creatures-effets.js`, `61-creatures-objets.js` | Crosses & Créatures : règles sans affichage (simulables), puis écran, Aventure, ligue et défis, puis animation 3D, sculpture des personnages, décors, équipe permanente (expérience, évolutions) , effets de bagarre et de pouvoirs, objets et panoplies à gagner. `node tests/creatures.mjs` vérifie les défis et l’équilibre des peuples |
 | `src/vendor/three.min.js` | moteur 3D (three.js r160), chargé seulement quand la vue 3D réelle est utilisée |
 | `src/pwa/` | morceaux propres à l'appli installée (manifeste, bouton Installer, hors ligne) |
 | `build.mjs` | assemble tout : `index.html` (appli) et `dist/hockey-manager.html` (version un seul fichier) |
