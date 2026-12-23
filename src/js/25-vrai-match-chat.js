@@ -18,7 +18,7 @@ function openRealMatch(){const R0=ui.rm=ui.rm||{opp:'',us:0,them:0,sc:{},motm:''
 function rmStep(k,v){return `<span class="rmst"><button class="btn sm" data-act="rmstep" data-v="${k}|-1">−</button><b>${v}</b><button class="btn sm" data-act="rmstep" data-v="${k}|1">+</button></span>`}
 function rmStepDo(v){const R0=ui.rm;if(!R0)return;const [k,d]=v.split('|'),n=+d;if(k==='us'||k==='them'){R0[k]=clamp(R0[k]+n,0,30)}else{const id=k.slice(2),sum=Object.values(R0.sc).reduce((a,b)=>a+b,0);if(n>0&&sum>=R0.us){R0.us++}R0.sc[id]=clamp((R0.sc[id]||0)+n,0,30);if(!R0.sc[id])delete R0.sc[id]}openRealMatch()}
 function rmSave(){const R0=ui.rm,msg=$('#rmmsg'),c=scrG().code,v=($('#rmcode')||{}).value||'';
-  if(!c){msg.textContent='Le parent doit d’abord créer un code dans ⚙️ Réglages.';return}if(v!==c){msg.textContent='❌ Code incorrect.';return}
+  if(!c){msg.textContent='Le parent doit d’abord créer un code dans ⚙️ Réglages.';return}if(!parOk(v,c)){msg.textContent='❌ Code refusé.';return}
   const opp=(R0.opp||'').trim();if(!opp){msg.textContent='Indique l’adversaire.';return}
   const sum=Object.values(R0.sc).reduce((a,b)=>a+b,0);if(sum>R0.us){msg.textContent='Il y a plus de buteurs que de buts !';return}
   const d=todayStr();S.realM=S.realM||[];if(S.realM.filter(x=>x.d===d).length>=2){msg.textContent='Déjà 2 vrais matchs enregistrés aujourd’hui.';return}

@@ -1374,6 +1374,9 @@ button,.btn,.tok,.fsbt{touch-action:manipulation}
 .ccate{display:flex;justify-content:center;align-items:center;gap:8px;font-size:24px;margin:8px 0 14px}.ccate i{font-style:normal;width:58px;height:58px;border:3px dashed #52628a;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:36px}.ccate .q{border:3px solid #FFC928}
 .ccpwt{display:flex;gap:6px;margin-bottom:6px;overflow-x:auto}.ccpwt button{flex:0 0 46px;height:40px;border-radius:12px;border:2px solid #52628a;background:#1c2740;font-size:22px;padding:0;opacity:.6}.ccpwt .ok{border-color:#FFC928;opacity:1}.ccpwt .used{filter:grayscale(1);opacity:.35}.ccpwt [aria-pressed=true]{background:#7a2fd0;opacity:1}.ccpw em{font-style:normal;color:#FFC928}.ccpw u{text-decoration:none;color:#8EC5FF}.tools .pow{position:relative}.tools .pow sup{position:absolute;top:-6px;right:-4px;background:#FFC928;color:#20160a;border-radius:10px;font-size:12px;font-weight:900;padding:1px 6px;line-height:1.3}
 @media (prefers-reduced-motion:reduce){.ccchest,.ccchest i{animation:none}}
+/* v118 : zone des parents */
+.parl{margin:6px 0;padding-left:18px;font-size:14px}.parl li{margin:2px 0}.park{margin:10px 0 4px;font-weight:800}.park small{font-weight:400;display:inline}
+.toast{z-index:10050}
 </style>
 </head>
 <body>
@@ -1393,7 +1396,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* deux parties séparées : U12 et U10 */
 const SLOTS={u12:{cat:'U12',key:'hockey-manager-junior-u12-v1'},u10:{cat:'U10',key:'hockey-manager-junior-u10-v1'},u8:{cat:'U8',key:'hockey-manager-junior-u8-v1'}};
-const APP_V='v117';
+const APP_V='v118';
 let SLOT=(()=>{try{return localStorage.getItem('hmj-slot')||'u12'}catch(e){return 'u12'}})();
 const keyOf=()=>SLOTS[SLOT].key;
 function save(){try{localStorage.setItem(keyOf(),JSON.stringify(S))}catch(e){}}
@@ -5989,7 +5992,7 @@ function tip(k){if(!S||S.tipsOff||document.querySelector('.cmk'))return;S.tips=S
 /* ---------- 15. réglages ---------- */
 const DIFFMODES={facile:['🙂 Facile',1.2],normal:['😐 Normal',1],expert:['🔥 Expert',.82]};
 function openSettings(){const seg=(act,vals,cur)=>`<div class="seg sm">${vals.map(([v,l])=>`<button data-act="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`;
-  const st=screenState(),lim=scrCfg().lim||0;const m=$('#modal');const ob=!m.hidden&&m.querySelector('.box[aria-label="Réglages"]'),sy=ob?ob.scrollTop:0;m.hidden=false;
+  const m=$('#modal');const ob=!m.hidden&&m.querySelector('.box[aria-label="Réglages"]'),sy=ob?ob.scrollTop:0;if(!ob)PAR_T=0;m.hidden=false;
   requestAnimationFrame(()=>{const nb=m.querySelector('.box[aria-label="Réglages"]');if(nb&&sy)nb.scrollTop=sy});
   m.innerHTML=`<div class="box mid fit" role="dialog" aria-modal="true" aria-label="Réglages"><div class="row" style="justify-content:space-between;flex:none"><h2>⚙️ Réglages</h2><button class="btn go" data-act="closeinfo">OK</button></div>
    <div class="setl">
@@ -6014,15 +6017,29 @@ function openSettings(){const seg=(act,vals,cur)=>`<div class="seg sm">${vals.ma
     <div><b>🕹️ Pilotage du joueur ⭐</b><small>« Je joue » : en match, tu diriges ton joueur toi-même (courir, passer, tirer, tacler) et tu donnes des ordres au porteur de balle. « Je regarde » : le match se joue tout seul, avec seulement les moments ⭐.</small>${seg('setpilot',[['on','🕹️ Je joue'],['off','👀 Je regarde']],S.pilot===false?'off':'on')}</div>
     <div><b>⏱️ Choix chronométré</b><small>Pour les actions ⭐ : si tu ne choisis pas à temps, ton joueur décide seul (un peu moins bien).</small>${seg('setctd',Object.entries(CTD_OPT).map(([k,v])=>[k,v[0]]),S.ctd||(isU8()?'c5':'c3'))}</div>
     <div><b>💡 Astuces</b>${seg('settips',[['1','Affichées'],['0','Masquées']],S.tipsOff?'0':'1')}<button class="btn sm" data-act="tipsreset" style="margin-top:6px">Revoir toutes les astuces</button> <button class="btn sm" data-act="cmreset" style="margin-top:6px">🧢 Revoir le tutoriel</button></div>
-    <div class="parent"><b>👨‍👩‍👧 Temps d’écran de ${esc(heroP()?first(heroP()):catOf())} (${catOf()})</b><small>Chaque enfant a son propre temps (change de partie U12/U10 pour régler l’autre). Joué aujourd’hui : ${Math.round(st.sec/60)} min${lim?` sur ${lim}`:''}. Quand la limite est atteinte, le jeu propose une pause ; seul le code parent permet de continuer.</small>
-     ${seg('setlim',[[0,'Sans limite'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'1 h']],lim)}
-     <div class="row" style="margin-top:6px"><input id="pcode" class="ssel" maxlength="4" inputmode="numeric" placeholder="${scrCfg().code?'Code défini ✔':'Code parent (4 chiffres)'}" style="width:170px"><button class="btn sm" data-act="setcode">Enregistrer le code</button></div></div>
+    ${parBox(seg)}
     <p class="hint" style="text-align:center;margin-top:10px">Version du jeu : <b>${APP_V}</b>${navigator.serviceWorker&&navigator.serviceWorker.controller?' · appli installée':''}</p>
    </div></div>`}
+/* zone des parents : verrouillée par le code, rouverte 2 minutes, refermée avec la fenêtre */
+let PAR_T=0;const parOpen=()=>Date.now()<PAR_T;
+function parTry(){try{return JSON.parse(localStorage.getItem('hmj-par')||'{}')}catch(e){return {}}}
+/* vérifie une réponse de parent ; après 5 erreurs, il faut attendre (5 min, puis 10, 15…) */
+function parOk(v,good){const T=parTry(),now=Date.now(),put=o=>{try{localStorage.setItem('hmj-par',JSON.stringify(o))}catch(e){}},left=(T.t||0)-now;if(left>0&&left<36e5){toast(`🔒 Trop d’essais. Attends encore ${Math.ceil(left/6e4)} min.`);return false}
+  if(String(v).trim()===String(good)){put({});return true}const n=(T.n||0)+1;put({n,t:n%5===0?now+Math.min(12,n/5)*3e5:0});toast(n%5===0?`🔒 Trop d’essais. Attends ${Math.min(12,n/5)*5} min.`:'❌ Code incorrect');return false}
+function scrLimOf(k){try{return JSON.parse(localStorage.getItem('hmj-screen-cfg-'+k)||'{}').lim||0}catch(e){return 0}}
+function parBox(seg){const code=scrG().code,st=screenState(),kid=k=>{const d=slotData(k),h=d&&d.players&&d.hero?d.players.find(p=>p.id===d.hero):null;return h?`${esc(first(h))} (${SLOTS[k].cat})`:SLOTS[k].cat},tx=l=>l?l+' min par jour':'sans limite',inp=(id,ph)=>`<input id="${id}" class="ssel" maxlength="4" inputmode="numeric" type="password" autocomplete="off" placeholder="${ph}" style="width:150px">`;
+  const now=`<ul class="parl">${Object.keys(SLOTS).map(k=>`<li>${kid(k)} : <b>${tx(scrLimOf(k))}</b>${k===SLOT?` · joué aujourd’hui ${Math.round(st.sec/60)} min`:''}</li>`).join('')}</ul>`;
+  if(!code)return `<div class="parent"><b>👨‍👩‍👧 Temps d’écran</b>${now}<small>Pour un parent : crée d’abord un code secret de 4 chiffres. Sans lui, personne ne pourra plus changer le temps de jeu.</small><div class="row" style="margin-top:6px">${inp('pcode','4 chiffres')}<button class="btn sm go" data-act="setcode">🔒 Créer le code</button></div></div>`;
+  if(!parOpen())return `<div class="parent"><b>🔒 Temps d’écran</b>${now}<small>Seul un parent peut le changer.</small><div class="row" style="margin-top:6px">${inp('popen','Code parent')}<button class="btn sm go" data-act="paropen">Ouvrir</button></div></div>`;
+  return `<div class="parent"><b>🔓 Temps d’écran</b><small>Un réglage par enfant. Quand la limite est atteinte, seul le code permet de continuer.</small>${Object.keys(SLOTS).map(k=>`<p class="park">${kid(k)}${k===SLOT?` <small>joué aujourd’hui : ${Math.round(st.sec/60)} min</small>`:''}</p>${seg('setlim',[[0,'Sans limite'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'1 h']].map(([v,l])=>[k+':'+v,l]),k+':'+scrLimOf(k))}`).join('')}
+   <div class="row" style="margin-top:10px">${inp('pcode','Nouveau code')}<button class="btn sm" data-act="setcode">Changer le code</button></div><button class="btn go sm" data-act="parclose" style="margin-top:8px">🔒 Refermer</button></div>`}
+/* secours du parent qui a perdu le code : ouvrir le jeu avec #code-oublie au bout de l'adresse */
+function parReset(){if(location.hash!=='#code-oublie')return;try{const g=scrG();delete g.code;localStorage.setItem('hmj-screen-cfg',JSON.stringify(g));localStorage.removeItem('hmj-par')}catch(e){}PAR_T=0;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}setTimeout(()=>toast('Code parent effacé. Crée le nouveau dans ⚙️ Réglages.'),600)}
+addEventListener('hashchange',parReset);setTimeout(parReset,0);
 /* temps d'écran (commun aux deux parties) */
 function scrG(){try{return JSON.parse(localStorage.getItem('hmj-screen-cfg')||'{}')}catch(e){return {}}}
 function scrCfg(){let l={};try{l=JSON.parse(localStorage.getItem('hmj-screen-cfg-'+SLOT)||'{}')}catch(e){}return {...scrG(),lim:l.lim||0}}
-function scrSet(o){try{if('code' in o)localStorage.setItem('hmj-screen-cfg',JSON.stringify({...scrG(),code:o.code}));if('lim' in o)localStorage.setItem('hmj-screen-cfg-'+SLOT,JSON.stringify({lim:o.lim}))}catch(e){}}
+function scrSet(o){try{if('code' in o)localStorage.setItem('hmj-screen-cfg',JSON.stringify({...scrG(),code:o.code}));if('lim' in o)localStorage.setItem('hmj-screen-cfg-'+(o.slot||SLOT),JSON.stringify({lim:o.lim}))}catch(e){}}
 function screenState(){const d=new Date().toDateString();let st={};try{st=JSON.parse(localStorage.getItem('hmj-screen-'+SLOT)||'{}')}catch(e){}if(st.d!==d)st={d,sec:0,ok:false};return st}
 let SCR_T=performance.now();
 function scrSave(st){try{localStorage.setItem('hmj-screen-'+SLOT,JSON.stringify(st))}catch(e){}}
@@ -6037,11 +6054,11 @@ setTimeout(scrCheck,300);
 function screenLock(){const el=document.createElement('div');el.className='scrlock';const code=scrCfg().code,a=rint(12,19),b2=rint(6,9);
   el.innerHTML=`<div class="box small"><h2>⏰ C’est l’heure de la pause !</h2><p>Tu as bien joué aujourd’hui. Ton équipe se repose aussi : rendez-vous demain pour la suite !</p>
    ${code?'<p class="hint">Code parent pour continuer :</p>':`<p class="hint">Pour un parent : combien font ${a} × ${b2} ? (Définis un code parent dans Réglages pour plus de sécurité.)</p>`}
-   <div class="row"><input id="ulock" class="ssel" maxlength="4" inputmode="numeric" style="width:120px" autocomplete="off"></div>
+   <div class="row"><input id="ulock" class="ssel" type="${code?'password':'text'}" maxlength="4" inputmode="numeric" style="width:120px" autocomplete="off"></div>
    <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><button class="btn" data-ext="15">+15 min</button><button class="btn" data-ext="30">+30 min</button><button class="btn go" data-ext="day">Toute la journée</button></div></div>`;document.body.appendChild(el);
   if(ui.match&&ui.match.running){ui.match.running=false;clearTimeout(ui.timer)}try{if(typeof FS!=='undefined'&&FS.on)fsExit(true)}catch(e){}
-  el.querySelectorAll('[data-ext]').forEach(bt=>bt.addEventListener('click',()=>{const v=el.querySelector('#ulock').value.trim(),good=code?v===code:+v===a*b2;
-    if(!good){el.querySelector('#ulock').value='';toast(code?'Code incorrect':'Mauvaise réponse');return}
+  el.querySelectorAll('[data-ext]').forEach(bt=>bt.addEventListener('click',()=>{const v=el.querySelector('#ulock').value.trim(),good=parOk(v,code||a*b2);
+    if(!good){el.querySelector('#ulock').value='';if(!code){el.remove();screenLock()}return}
     const st=screenState(),ex=bt.dataset.ext;if(ex==='day')st.ok=true;else st.ext=Math.max(st.ext||0,st.sec-(scrCfg().lim*60))+ +ex*60;scrSave(st);el.remove();
     toast(ex==='day'?'✅ Jeu débloqué pour aujourd’hui':`✅ ${ex} minutes de plus`);if(ui.match&&!ui.match.done&&!ui.match.running&&!ui.hm){ui.match.running=true;loop()}}))}
 /* ---------- 1. créateur de coup spécial ---------- */
@@ -6175,7 +6192,7 @@ function useCombi(){const M=ui.match;if(!M||M.done||!S.combi||!S.combi.length)re
 /* ---------- défi réel du jour ---------- */
 const REAL=['Fais 20 jongles avec ta crosse dans le jardin','Fais 10 passes contre un mur sans rater','Cours 3 tours du jardin le plus vite possible','Fais 15 pushes vers une cible (un seau, un carton…)','Dribble entre 5 objets aller-retour sans les toucher','Fais 10 arrêts de balle propres','Montre à un parent comment on tient sa crosse correctement'];
 function realHTML(){const d=new Date().toDateString(),r=S.real&&S.real.d===d?S.real:(S.real={d,i:Math.abs(hsh(d+SLOT))%REAL.length,done:false});return `<div class="panel realch"><b>🏃 Défi réel du jour</b><p>${esc(REAL[r.i])}</p>${r.done?'<p class="hint">✅ Validé aujourd’hui ! Bravo !</p>':'<div class="row"><input id="rcode" class="ssel" maxlength="4" inputmode="numeric" placeholder="Code parent" style="width:120px"><button class="btn go sm" data-act="realok">Valider</button></div><p class="hint">Un parent valide avec son code → +1 pochette et 40 🪙.</p>'}</div>`}
-function realOk(){const c=scrG().code,v=($('#rcode')||{}).value||'';if(!c){toast('Le parent doit d’abord créer un code dans ⚙️ Réglages');return}if(v!==c){toast('Code incorrect');return}S.real.done=true;S.packs=(S.packs||0)+1;S.coins=(S.coins||0)+40;chestAdd(10);unlock('reel');save();confettiBurst();toast('🏃 Défi réel validé : +1 pochette et 40 🪙 !');render()}
+function realOk(){const c=scrG().code,v=($('#rcode')||{}).value||'';if(!c){toast('Le parent doit d’abord créer un code dans ⚙️ Réglages');return}if(!parOk(v,c))return;S.real.done=true;S.packs=(S.packs||0)+1;S.coins=(S.coins||0)+40;chestAdd(10);unlock('reel');save();confettiBurst();toast('🏃 Défi réel validé : +1 pochette et 40 🪙 !');render()}
 /* ---------- voix du commentateur ---------- */
 const VOICES={normal:['🎙️ Classique',1.08,1.1,t=>t],enthou:['🤩 Enthousiaste',1.2,1.3,t=>t.replace(/!/g,' !!!')],robot:['🤖 Robot',.85,.3,t=>'Bip. '+t+' Bip bip.'],pirate:['🏴‍☠️ Pirate',.95,.75,t=>'Arrr ! '+t+' Moussaillon !'],mamie:['👵 Mamie',.8,1.6,t=>'Oh mon dieu… '+t+' Mes aïeux !']};
 /* ---------- transferts surprises ---------- */
@@ -6470,7 +6487,7 @@ function openRealMatch(){const R0=ui.rm=ui.rm||{opp:'',us:0,them:0,sc:{},motm:''
 function rmStep(k,v){return `<span class="rmst"><button class="btn sm" data-act="rmstep" data-v="${k}|-1">−</button><b>${v}</b><button class="btn sm" data-act="rmstep" data-v="${k}|1">+</button></span>`}
 function rmStepDo(v){const R0=ui.rm;if(!R0)return;const [k,d]=v.split('|'),n=+d;if(k==='us'||k==='them'){R0[k]=clamp(R0[k]+n,0,30)}else{const id=k.slice(2),sum=Object.values(R0.sc).reduce((a,b)=>a+b,0);if(n>0&&sum>=R0.us){R0.us++}R0.sc[id]=clamp((R0.sc[id]||0)+n,0,30);if(!R0.sc[id])delete R0.sc[id]}openRealMatch()}
 function rmSave(){const R0=ui.rm,msg=$('#rmmsg'),c=scrG().code,v=($('#rmcode')||{}).value||'';
-  if(!c){msg.textContent='Le parent doit d’abord créer un code dans ⚙️ Réglages.';return}if(v!==c){msg.textContent='❌ Code incorrect.';return}
+  if(!c){msg.textContent='Le parent doit d’abord créer un code dans ⚙️ Réglages.';return}if(!parOk(v,c)){msg.textContent='❌ Code refusé.';return}
   const opp=(R0.opp||'').trim();if(!opp){msg.textContent='Indique l’adversaire.';return}
   const sum=Object.values(R0.sc).reduce((a,b)=>a+b,0);if(sum>R0.us){msg.textContent='Il y a plus de buteurs que de buts !';return}
   const d=todayStr();S.realM=S.realM||[];if(S.realM.filter(x=>x.d===d).length>=2){msg.textContent='Déjà 2 vrais matchs enregistrés aujourd’hui.';return}
@@ -6732,7 +6749,7 @@ function atlReal(k){const g=atlList().find(x=>x.k===k);const d=new Date().toDate
   m.innerHTML=`<div class="box small" role="dialog" aria-modal="true"><h2>🏡 ${esc(g.ic+' '+g.n)} pour de vrai</h2><p>Avec ta crosse, dans le jardin ou au club : réussis ce geste <b>5 fois</b> devant un parent (sans viser personne !).</p><ol class="atltips">${ATL[k].tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
    ${S.gmReal[k]===d?'<p class="hint">✅ Déjà validé aujourd’hui. Reviens demain !</p>':'<div class="row"><input id="grcode" class="ssel" maxlength="4" inputmode="numeric" placeholder="Code parent" style="width:130px"><button class="btn go" data-act="atlrealok" data-v="'+k+'">Valider</button></div><p class="hint">Récompense : +15 🪙 et +20 XP.</p>'}
    <div class="row" style="justify-content:flex-end"><button class="btn" data-act="atelier">↩ Atelier</button></div></div>`}
-function atlRealOk(k){const c=scrG().code,v=($('#grcode')||{}).value||'';if(!c){toast('Le parent doit d’abord créer un code dans ⚙️ Réglages');return}if(v!==c){toast('Code incorrect');return}
+function atlRealOk(k){const c=scrG().code,v=($('#grcode')||{}).value||'';if(!c){toast('Le parent doit d’abord créer un code dans ⚙️ Réglages');return}if(!parOk(v,c))return;
   S.gmReal=S.gmReal||{};S.gmReal[k]=new Date().toDateString();S.coins=(S.coins||0)+15;const H=heroP();if(H)H.xp=(H.xp||0)+20;unlock('reel');save();confettiBurst();toast('🏡 Geste réussi pour de vrai : +15 🪙 et +20 XP !');openAtelier()}
 
 /* ======================= MOTEUR DE MATCH EN DIRECT : 16 joueurs et la balle bougent pour de vrai ======================= */
@@ -7682,8 +7699,10 @@ document.addEventListener('click',e=>{
   else if(a==='setctd'){S.ctd=v;save();openSettings()}
   else if(a==='settips'){S.tipsOff=v==='0';save();openSettings()}
   else if(a==='tipsreset'){S.tips={};S.tipsOff=false;save();toast('💡 Les astuces réapparaîtront au fil du jeu');openSettings()}
-  else if(a==='setlim'){scrSet({lim:+v});openSettings()}
-  else if(a==='setcode'){const c=($('#pcode')||{}).value||'';if(/^\d{4}$/.test(c)){scrSet({code:c});toast('🔒 Code parent enregistré')}else toast('Le code doit avoir 4 chiffres');openSettings()}
+  else if(a==='setlim'){if(scrG().code&&parOpen()){const [k,l]=v.split(':');if(SLOTS[k])scrSet({slot:k,lim:+l})}else toast('🔒 Il faut le code parent');openSettings()}
+  else if(a==='paropen'){if(parOk(($('#popen')||{}).value||'',scrG().code))PAR_T=Date.now()+12e4;openSettings()}
+  else if(a==='parclose'){PAR_T=0;openSettings()}
+  else if(a==='setcode'){const c=($('#pcode')||{}).value||'';if(scrG().code&&!parOpen())toast('🔒 Il faut d’abord l’ancien code');else if(/^\d{4}$/.test(c)){scrSet({code:c});PAR_T=Date.now()+12e4;toast('🔒 Code parent enregistré')}else toast('Le code doit avoir 4 chiffres');openSettings()}
   else if(a==='cset'){S.heroSpec=S.heroSpec||{};const c=S.heroSpec.custom=S.heroSpec.custom||{};const k=b.dataset.k;c[k]=k==='on'?v==='1':v;if(k==='on'&&c.on&&!c.path){c.path='lob';c.trail='fire';c.col='#ff5a7a'}save();openLook()}
   else if(a==='ctest'){const sp=heroSpec();if(sp)cutIn({...figOf(heroP()),gk:false},false,'',()=>{},{only:[2],fx:fxRec(sp),ono:sp.name.toUpperCase()+' !'})}
   else if(a==='funny'){S.funny=!S.funny;save();render();toast(S.funny?'🎙️ Commentateur rigolo activé !':'🎙️ Commentateur sérieux')}

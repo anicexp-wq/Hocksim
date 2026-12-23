@@ -63,6 +63,6 @@ function atlReal(k){const g=atlList().find(x=>x.k===k);const d=new Date().toDate
   m.innerHTML=`<div class="box small" role="dialog" aria-modal="true"><h2>🏡 ${esc(g.ic+' '+g.n)} pour de vrai</h2><p>Avec ta crosse, dans le jardin ou au club : réussis ce geste <b>5 fois</b> devant un parent (sans viser personne !).</p><ol class="atltips">${ATL[k].tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
    ${S.gmReal[k]===d?'<p class="hint">✅ Déjà validé aujourd’hui. Reviens demain !</p>':'<div class="row"><input id="grcode" class="ssel" maxlength="4" inputmode="numeric" placeholder="Code parent" style="width:130px"><button class="btn go" data-act="atlrealok" data-v="'+k+'">Valider</button></div><p class="hint">Récompense : +15 🪙 et +20 XP.</p>'}
    <div class="row" style="justify-content:flex-end"><button class="btn" data-act="atelier">↩ Atelier</button></div></div>`}
-function atlRealOk(k){const c=scrG().code,v=($('#grcode')||{}).value||'';if(!c){toast('Le parent doit d’abord créer un code dans ⚙️ Réglages');return}if(v!==c){toast('Code incorrect');return}
+function atlRealOk(k){const c=scrG().code,v=($('#grcode')||{}).value||'';if(!c){toast('Le parent doit d’abord créer un code dans ⚙️ Réglages');return}if(!parOk(v,c))return;
   S.gmReal=S.gmReal||{};S.gmReal[k]=new Date().toDateString();S.coins=(S.coins||0)+15;const H=heroP();if(H)H.xp=(H.xp||0)+20;unlock('reel');save();confettiBurst();toast('🏡 Geste réussi pour de vrai : +15 🪙 et +20 XP !');openAtelier()}
 

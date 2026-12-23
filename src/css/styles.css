@@ -1356,3 +1356,6 @@ button,.btn,.tok,.fsbt{touch-action:manipulation}
 .ccate{display:flex;justify-content:center;align-items:center;gap:8px;font-size:24px;margin:8px 0 14px}.ccate i{font-style:normal;width:58px;height:58px;border:3px dashed #52628a;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:36px}.ccate .q{border:3px solid #FFC928}
 .ccpwt{display:flex;gap:6px;margin-bottom:6px;overflow-x:auto}.ccpwt button{flex:0 0 46px;height:40px;border-radius:12px;border:2px solid #52628a;background:#1c2740;font-size:22px;padding:0;opacity:.6}.ccpwt .ok{border-color:#FFC928;opacity:1}.ccpwt .used{filter:grayscale(1);opacity:.35}.ccpwt [aria-pressed=true]{background:#7a2fd0;opacity:1}.ccpw em{font-style:normal;color:#FFC928}.ccpw u{text-decoration:none;color:#8EC5FF}.tools .pow{position:relative}.tools .pow sup{position:absolute;top:-6px;right:-4px;background:#FFC928;color:#20160a;border-radius:10px;font-size:12px;font-weight:900;padding:1px 6px;line-height:1.3}
 @media (prefers-reduced-motion:reduce){.ccchest,.ccchest i{animation:none}}
+/* v118 : zone des parents */
+.parl{margin:6px 0;padding-left:18px;font-size:14px}.parl li{margin:2px 0}.park{margin:10px 0 4px;font-weight:800}.park small{font-weight:400;display:inline}
+.toast{z-index:10050}

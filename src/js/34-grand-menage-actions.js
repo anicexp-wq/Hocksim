@@ -223,8 +223,10 @@ document.addEventListener('click',e=>{
   else if(a==='setctd'){S.ctd=v;save();openSettings()}
   else if(a==='settips'){S.tipsOff=v==='0';save();openSettings()}
   else if(a==='tipsreset'){S.tips={};S.tipsOff=false;save();toast('💡 Les astuces réapparaîtront au fil du jeu');openSettings()}
-  else if(a==='setlim'){scrSet({lim:+v});openSettings()}
-  else if(a==='setcode'){const c=($('#pcode')||{}).value||'';if(/^\d{4}$/.test(c)){scrSet({code:c});toast('🔒 Code parent enregistré')}else toast('Le code doit avoir 4 chiffres');openSettings()}
+  else if(a==='setlim'){if(scrG().code&&parOpen()){const [k,l]=v.split(':');if(SLOTS[k])scrSet({slot:k,lim:+l})}else toast('🔒 Il faut le code parent');openSettings()}
+  else if(a==='paropen'){if(parOk(($('#popen')||{}).value||'',scrG().code))PAR_T=Date.now()+12e4;openSettings()}
+  else if(a==='parclose'){PAR_T=0;openSettings()}
+  else if(a==='setcode'){const c=($('#pcode')||{}).value||'';if(scrG().code&&!parOpen())toast('🔒 Il faut d’abord l’ancien code');else if(/^\d{4}$/.test(c)){scrSet({code:c});PAR_T=Date.now()+12e4;toast('🔒 Code parent enregistré')}else toast('Le code doit avoir 4 chiffres');openSettings()}
   else if(a==='cset'){S.heroSpec=S.heroSpec||{};const c=S.heroSpec.custom=S.heroSpec.custom||{};const k=b.dataset.k;c[k]=k==='on'?v==='1':v;if(k==='on'&&c.on&&!c.path){c.path='lob';c.trail='fire';c.col='#ff5a7a'}save();openLook()}
   else if(a==='ctest'){const sp=heroSpec();if(sp)cutIn({...figOf(heroP()),gk:false},false,'',()=>{},{only:[2],fx:fxRec(sp),ono:sp.name.toUpperCase()+' !'})}
   else if(a==='funny'){S.funny=!S.funny;save();render();toast(S.funny?'🎙️ Commentateur rigolo activé !':'🎙️ Commentateur sérieux')}

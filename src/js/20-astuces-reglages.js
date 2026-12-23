@@ -21,7 +21,7 @@ function tip(k){if(!S||S.tipsOff||document.querySelector('.cmk'))return;S.tips=S
 /* ---------- 15. réglages ---------- */
 const DIFFMODES={facile:['🙂 Facile',1.2],normal:['😐 Normal',1],expert:['🔥 Expert',.82]};
 function openSettings(){const seg=(act,vals,cur)=>`<div class="seg sm">${vals.map(([v,l])=>`<button data-act="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`;
-  const st=screenState(),lim=scrCfg().lim||0;const m=$('#modal');const ob=!m.hidden&&m.querySelector('.box[aria-label="Réglages"]'),sy=ob?ob.scrollTop:0;m.hidden=false;
+  const m=$('#modal');const ob=!m.hidden&&m.querySelector('.box[aria-label="Réglages"]'),sy=ob?ob.scrollTop:0;if(!ob)PAR_T=0;m.hidden=false;
   requestAnimationFrame(()=>{const nb=m.querySelector('.box[aria-label="Réglages"]');if(nb&&sy)nb.scrollTop=sy});
   m.innerHTML=`<div class="box mid fit" role="dialog" aria-modal="true" aria-label="Réglages"><div class="row" style="justify-content:space-between;flex:none"><h2>⚙️ Réglages</h2><button class="btn go" data-act="closeinfo">OK</button></div>
    <div class="setl">
@@ -46,15 +46,29 @@ function openSettings(){const seg=(act,vals,cur)=>`<div class="seg sm">${vals.ma
     <div><b>🕹️ Pilotage du joueur ⭐</b><small>« Je joue » : en match, tu diriges ton joueur toi-même (courir, passer, tirer, tacler) et tu donnes des ordres au porteur de balle. « Je regarde » : le match se joue tout seul, avec seulement les moments ⭐.</small>${seg('setpilot',[['on','🕹️ Je joue'],['off','👀 Je regarde']],S.pilot===false?'off':'on')}</div>
     <div><b>⏱️ Choix chronométré</b><small>Pour les actions ⭐ : si tu ne choisis pas à temps, ton joueur décide seul (un peu moins bien).</small>${seg('setctd',Object.entries(CTD_OPT).map(([k,v])=>[k,v[0]]),S.ctd||(isU8()?'c5':'c3'))}</div>
     <div><b>💡 Astuces</b>${seg('settips',[['1','Affichées'],['0','Masquées']],S.tipsOff?'0':'1')}<button class="btn sm" data-act="tipsreset" style="margin-top:6px">Revoir toutes les astuces</button> <button class="btn sm" data-act="cmreset" style="margin-top:6px">🧢 Revoir le tutoriel</button></div>
-    <div class="parent"><b>👨‍👩‍👧 Temps d’écran de ${esc(heroP()?first(heroP()):catOf())} (${catOf()})</b><small>Chaque enfant a son propre temps (change de partie U12/U10 pour régler l’autre). Joué aujourd’hui : ${Math.round(st.sec/60)} min${lim?` sur ${lim}`:''}. Quand la limite est atteinte, le jeu propose une pause ; seul le code parent permet de continuer.</small>
-     ${seg('setlim',[[0,'Sans limite'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'1 h']],lim)}
-     <div class="row" style="margin-top:6px"><input id="pcode" class="ssel" maxlength="4" inputmode="numeric" placeholder="${scrCfg().code?'Code défini ✔':'Code parent (4 chiffres)'}" style="width:170px"><button class="btn sm" data-act="setcode">Enregistrer le code</button></div></div>
+    ${parBox(seg)}
     <p class="hint" style="text-align:center;margin-top:10px">Version du jeu : <b>${APP_V}</b>${navigator.serviceWorker&&navigator.serviceWorker.controller?' · appli installée':''}</p>
    </div></div>`}
+/* zone des parents : verrouillée par le code, rouverte 2 minutes, refermée avec la fenêtre */
+let PAR_T=0;const parOpen=()=>Date.now()<PAR_T;
+function parTry(){try{return JSON.parse(localStorage.getItem('hmj-par')||'{}')}catch(e){return {}}}
+/* vérifie une réponse de parent ; après 5 erreurs, il faut attendre (5 min, puis 10, 15…) */
+function parOk(v,good){const T=parTry(),now=Date.now(),put=o=>{try{localStorage.setItem('hmj-par',JSON.stringify(o))}catch(e){}},left=(T.t||0)-now;if(left>0&&left<36e5){toast(`🔒 Trop d’essais. Attends encore ${Math.ceil(left/6e4)} min.`);return false}
+  if(String(v).trim()===String(good)){put({});return true}const n=(T.n||0)+1;put({n,t:n%5===0?now+Math.min(12,n/5)*3e5:0});toast(n%5===0?`🔒 Trop d’essais. Attends ${Math.min(12,n/5)*5} min.`:'❌ Code incorrect');return false}
+function scrLimOf(k){try{return JSON.parse(localStorage.getItem('hmj-screen-cfg-'+k)||'{}').lim||0}catch(e){return 0}}
+function parBox(seg){const code=scrG().code,st=screenState(),kid=k=>{const d=slotData(k),h=d&&d.players&&d.hero?d.players.find(p=>p.id===d.hero):null;return h?`${esc(first(h))} (${SLOTS[k].cat})`:SLOTS[k].cat},tx=l=>l?l+' min par jour':'sans limite',inp=(id,ph)=>`<input id="${id}" class="ssel" maxlength="4" inputmode="numeric" type="password" autocomplete="off" placeholder="${ph}" style="width:150px">`;
+  const now=`<ul class="parl">${Object.keys(SLOTS).map(k=>`<li>${kid(k)} : <b>${tx(scrLimOf(k))}</b>${k===SLOT?` · joué aujourd’hui ${Math.round(st.sec/60)} min`:''}</li>`).join('')}</ul>`;
+  if(!code)return `<div class="parent"><b>👨‍👩‍👧 Temps d’écran</b>${now}<small>Pour un parent : crée d’abord un code secret de 4 chiffres. Sans lui, personne ne pourra plus changer le temps de jeu.</small><div class="row" style="margin-top:6px">${inp('pcode','4 chiffres')}<button class="btn sm go" data-act="setcode">🔒 Créer le code</button></div></div>`;
+  if(!parOpen())return `<div class="parent"><b>🔒 Temps d’écran</b>${now}<small>Seul un parent peut le changer.</small><div class="row" style="margin-top:6px">${inp('popen','Code parent')}<button class="btn sm go" data-act="paropen">Ouvrir</button></div></div>`;
+  return `<div class="parent"><b>🔓 Temps d’écran</b><small>Un réglage par enfant. Quand la limite est atteinte, seul le code permet de continuer.</small>${Object.keys(SLOTS).map(k=>`<p class="park">${kid(k)}${k===SLOT?` <small>joué aujourd’hui : ${Math.round(st.sec/60)} min</small>`:''}</p>${seg('setlim',[[0,'Sans limite'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'1 h']].map(([v,l])=>[k+':'+v,l]),k+':'+scrLimOf(k))}`).join('')}
+   <div class="row" style="margin-top:10px">${inp('pcode','Nouveau code')}<button class="btn sm" data-act="setcode">Changer le code</button></div><button class="btn go sm" data-act="parclose" style="margin-top:8px">🔒 Refermer</button></div>`}
+/* secours du parent qui a perdu le code : ouvrir le jeu avec #code-oublie au bout de l'adresse */
+function parReset(){if(location.hash!=='#code-oublie')return;try{const g=scrG();delete g.code;localStorage.setItem('hmj-screen-cfg',JSON.stringify(g));localStorage.removeItem('hmj-par')}catch(e){}PAR_T=0;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}setTimeout(()=>toast('Code parent effacé. Crée le nouveau dans ⚙️ Réglages.'),600)}
+addEventListener('hashchange',parReset);setTimeout(parReset,0);
 /* temps d'écran (commun aux deux parties) */
 function scrG(){try{return JSON.parse(localStorage.getItem('hmj-screen-cfg')||'{}')}catch(e){return {}}}
 function scrCfg(){let l={};try{l=JSON.parse(localStorage.getItem('hmj-screen-cfg-'+SLOT)||'{}')}catch(e){}return {...scrG(),lim:l.lim||0}}
-function scrSet(o){try{if('code' in o)localStorage.setItem('hmj-screen-cfg',JSON.stringify({...scrG(),code:o.code}));if('lim' in o)localStorage.setItem('hmj-screen-cfg-'+SLOT,JSON.stringify({lim:o.lim}))}catch(e){}}
+function scrSet(o){try{if('code' in o)localStorage.setItem('hmj-screen-cfg',JSON.stringify({...scrG(),code:o.code}));if('lim' in o)localStorage.setItem('hmj-screen-cfg-'+(o.slot||SLOT),JSON.stringify({lim:o.lim}))}catch(e){}}
 function screenState(){const d=new Date().toDateString();let st={};try{st=JSON.parse(localStorage.getItem('hmj-screen-'+SLOT)||'{}')}catch(e){}if(st.d!==d)st={d,sec:0,ok:false};return st}
 let SCR_T=performance.now();
 function scrSave(st){try{localStorage.setItem('hmj-screen-'+SLOT,JSON.stringify(st))}catch(e){}}
@@ -69,11 +83,11 @@ setTimeout(scrCheck,300);
 function screenLock(){const el=document.createElement('div');el.className='scrlock';const code=scrCfg().code,a=rint(12,19),b2=rint(6,9);
   el.innerHTML=`<div class="box small"><h2>⏰ C’est l’heure de la pause !</h2><p>Tu as bien joué aujourd’hui. Ton équipe se repose aussi : rendez-vous demain pour la suite !</p>
    ${code?'<p class="hint">Code parent pour continuer :</p>':`<p class="hint">Pour un parent : combien font ${a} × ${b2} ? (Définis un code parent dans Réglages pour plus de sécurité.)</p>`}
-   <div class="row"><input id="ulock" class="ssel" maxlength="4" inputmode="numeric" style="width:120px" autocomplete="off"></div>
+   <div class="row"><input id="ulock" class="ssel" type="${code?'password':'text'}" maxlength="4" inputmode="numeric" style="width:120px" autocomplete="off"></div>
    <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><button class="btn" data-ext="15">+15 min</button><button class="btn" data-ext="30">+30 min</button><button class="btn go" data-ext="day">Toute la journée</button></div></div>`;document.body.appendChild(el);
   if(ui.match&&ui.match.running){ui.match.running=false;clearTimeout(ui.timer)}try{if(typeof FS!=='undefined'&&FS.on)fsExit(true)}catch(e){}
-  el.querySelectorAll('[data-ext]').forEach(bt=>bt.addEventListener('click',()=>{const v=el.querySelector('#ulock').value.trim(),good=code?v===code:+v===a*b2;
-    if(!good){el.querySelector('#ulock').value='';toast(code?'Code incorrect':'Mauvaise réponse');return}
+  el.querySelectorAll('[data-ext]').forEach(bt=>bt.addEventListener('click',()=>{const v=el.querySelector('#ulock').value.trim(),good=parOk(v,code||a*b2);
+    if(!good){el.querySelector('#ulock').value='';if(!code){el.remove();screenLock()}return}
     const st=screenState(),ex=bt.dataset.ext;if(ex==='day')st.ok=true;else st.ext=Math.max(st.ext||0,st.sec-(scrCfg().lim*60))+ +ex*60;scrSave(st);el.remove();
     toast(ex==='day'?'✅ Jeu débloqué pour aujourd’hui':`✅ ${ex} minutes de plus`);if(ui.match&&!ui.match.done&&!ui.match.running&&!ui.hm){ui.match.running=true;loop()}}))}
 /* ---------- 1. créateur de coup spécial ---------- */
