@@ -47,33 +47,34 @@ function openSettings(){const seg=(act,vals,cur)=>`<div class="seg sm">${vals.ma
     <div><b>⏱️ Choix chronométré</b><small>Pour les actions ⭐ : si tu ne choisis pas à temps, ton joueur décide seul (un peu moins bien).</small>${seg('setctd',Object.entries(CTD_OPT).map(([k,v])=>[k,v[0]]),S.ctd||(isU8()?'c5':'c3'))}</div>
     <div><b>💡 Astuces</b>${seg('settips',[['1','Affichées'],['0','Masquées']],S.tipsOff?'0':'1')}<button class="btn sm" data-act="tipsreset" style="margin-top:6px">Revoir toutes les astuces</button> <button class="btn sm" data-act="cmreset" style="margin-top:6px">🧢 Revoir le tutoriel</button></div>
     ${parBox(seg)}
+    ${TEST?'':'<div><b>🧪 Mode test</b><small>Pour un parent : des parties à part pour tout essayer, sans toucher à celles des enfants.</small><button class="btn sm" data-act="testask">🧪 Ouvrir le mode test</button></div>'}
     <p class="hint" style="text-align:center;margin-top:10px">Version du jeu : <b>${APP_V}</b>${navigator.serviceWorker&&navigator.serviceWorker.controller?' · appli installée':''}</p>
    </div></div>`}
 /* zone des parents : verrouillée par le code, rouverte 2 minutes, refermée avec la fenêtre */
 let PAR_T=0;const parOpen=()=>Date.now()<PAR_T;
-function parTry(){try{return JSON.parse(localStorage.getItem('hmj-par')||'{}')}catch(e){return {}}}
+function parTry(){try{return JSON.parse(RLS.getItem('hmj-par')||'{}')}catch(e){return {}}}
 /* vérifie une réponse de parent ; après 5 erreurs, il faut attendre (5 min, puis 10, 15…) */
-function parOk(v,good){const T=parTry(),now=Date.now(),put=o=>{try{localStorage.setItem('hmj-par',JSON.stringify(o))}catch(e){}},left=(T.t||0)-now;if(left>0&&left<36e5){toast(`🔒 Trop d’essais. Attends encore ${Math.ceil(left/6e4)} min.`);return false}
+function parOk(v,good){const T=parTry(),now=Date.now(),put=o=>{try{RLS.setItem('hmj-par',JSON.stringify(o))}catch(e){}},left=(T.t||0)-now;if(left>0&&left<36e5){toast(`🔒 Trop d’essais. Attends encore ${Math.ceil(left/6e4)} min.`);return false}
   if(String(v).trim()===String(good)){put({});return true}const n=(T.n||0)+1;put({n,t:n%5===0?now+Math.min(12,n/5)*3e5:0});toast(n%5===0?`🔒 Trop d’essais. Attends ${Math.min(12,n/5)*5} min.`:'❌ Code incorrect');return false}
-function scrLimOf(k){try{return JSON.parse(localStorage.getItem('hmj-screen-cfg-'+k)||'{}').lim||0}catch(e){return 0}}
-function parBox(seg){const code=scrG().code,st=screenState(),kid=k=>{const d=slotData(k),h=d&&d.players&&d.hero?d.players.find(p=>p.id===d.hero):null;return h?`${esc(first(h))} (${SLOTS[k].cat})`:SLOTS[k].cat},tx=l=>l?l+' min par jour':'sans limite',inp=(id,ph)=>`<input id="${id}" class="ssel" maxlength="4" inputmode="numeric" type="password" autocomplete="off" placeholder="${ph}" style="width:150px">`;
+function scrLimOf(k){try{return JSON.parse(LS.getItem('hmj-screen-cfg-'+k)||'{}').lim||0}catch(e){return 0}}
+function parBox(seg){if(TEST)return '<div class="parent"><b>👨‍👩‍👧 Temps d’écran</b><small>Quitte le mode test pour régler le temps des enfants.</small></div>';const code=scrG().code,st=screenState(),kid=k=>{const d=slotData(k),h=d&&d.players&&d.hero?d.players.find(p=>p.id===d.hero):null;return h?`${esc(first(h))} (${SLOTS[k].cat})`:SLOTS[k].cat},tx=l=>l?l+' min par jour':'sans limite',inp=(id,ph)=>`<input id="${id}" class="ssel" maxlength="4" inputmode="numeric" type="password" autocomplete="off" placeholder="${ph}" style="width:150px">`;
   const now=`<ul class="parl">${Object.keys(SLOTS).map(k=>`<li>${kid(k)} : <b>${tx(scrLimOf(k))}</b>${k===SLOT?` · joué aujourd’hui ${Math.round(st.sec/60)} min`:''}</li>`).join('')}</ul>`;
   if(!code)return `<div class="parent"><b>👨‍👩‍👧 Temps d’écran</b>${now}<small>Pour un parent : crée d’abord un code secret de 4 chiffres. Sans lui, personne ne pourra plus changer le temps de jeu.</small><div class="row" style="margin-top:6px">${inp('pcode','4 chiffres')}<button class="btn sm go" data-act="setcode">🔒 Créer le code</button></div></div>`;
   if(!parOpen())return `<div class="parent"><b>🔒 Temps d’écran</b>${now}<small>Seul un parent peut le changer.</small><div class="row" style="margin-top:6px">${inp('popen','Code parent')}<button class="btn sm go" data-act="paropen">Ouvrir</button></div></div>`;
   return `<div class="parent"><b>🔓 Temps d’écran</b><small>Un réglage par enfant. Quand la limite est atteinte, seul le code permet de continuer.</small>${Object.keys(SLOTS).map(k=>`<p class="park">${kid(k)}${k===SLOT?` <small>joué aujourd’hui : ${Math.round(st.sec/60)} min</small>`:''}</p>${seg('setlim',[[0,'Sans limite'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'1 h']].map(([v,l])=>[k+':'+v,l]),k+':'+scrLimOf(k))}`).join('')}
    <div class="row" style="margin-top:10px">${inp('pcode','Nouveau code')}<button class="btn sm" data-act="setcode">Changer le code</button></div><button class="btn go sm" data-act="parclose" style="margin-top:8px">🔒 Refermer</button></div>`}
 /* secours du parent qui a perdu le code : ouvrir le jeu avec #code-oublie au bout de l'adresse */
-function parReset(){if(location.hash!=='#code-oublie')return;try{const g=scrG();delete g.code;localStorage.setItem('hmj-screen-cfg',JSON.stringify(g));localStorage.removeItem('hmj-par')}catch(e){}PAR_T=0;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}setTimeout(()=>toast('Code parent effacé. Crée le nouveau dans ⚙️ Réglages.'),600)}
+function parReset(){if(location.hash!=='#code-oublie')return;try{const g=scrG();delete g.code;RLS.setItem('hmj-screen-cfg',JSON.stringify(g));RLS.removeItem('hmj-par')}catch(e){}PAR_T=0;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}setTimeout(()=>toast('Code parent effacé. Crée le nouveau dans ⚙️ Réglages.'),600)}
 addEventListener('hashchange',parReset);setTimeout(parReset,0);
 /* temps d'écran (commun aux deux parties) */
-function scrG(){try{return JSON.parse(localStorage.getItem('hmj-screen-cfg')||'{}')}catch(e){return {}}}
-function scrCfg(){let l={};try{l=JSON.parse(localStorage.getItem('hmj-screen-cfg-'+SLOT)||'{}')}catch(e){}return {...scrG(),lim:l.lim||0}}
-function scrSet(o){try{if('code' in o)localStorage.setItem('hmj-screen-cfg',JSON.stringify({...scrG(),code:o.code}));if('lim' in o)localStorage.setItem('hmj-screen-cfg-'+(o.slot||SLOT),JSON.stringify({lim:o.lim}))}catch(e){}}
-function screenState(){const d=new Date().toDateString();let st={};try{st=JSON.parse(localStorage.getItem('hmj-screen-'+SLOT)||'{}')}catch(e){}if(st.d!==d)st={d,sec:0,ok:false};return st}
+function scrG(){try{return JSON.parse(RLS.getItem('hmj-screen-cfg')||'{}')}catch(e){return {}}}
+function scrCfg(){let l={};try{l=JSON.parse(LS.getItem('hmj-screen-cfg-'+SLOT)||'{}')}catch(e){}return {...scrG(),lim:l.lim||0}}
+function scrSet(o){try{if('code' in o)RLS.setItem('hmj-screen-cfg',JSON.stringify({...scrG(),code:o.code}));if('lim' in o)LS.setItem('hmj-screen-cfg-'+(o.slot||SLOT),JSON.stringify({lim:o.lim}))}catch(e){}}
+function screenState(){const d=new Date().toDateString();let st={};try{st=JSON.parse(LS.getItem('hmj-screen-'+SLOT)||'{}')}catch(e){}if(st.d!==d)st={d,sec:0,ok:false};return st}
 let SCR_T=performance.now();
-function scrSave(st){try{localStorage.setItem('hmj-screen-'+SLOT,JSON.stringify(st))}catch(e){}}
-function scrOver(){const lim=scrCfg().lim;if(!lim||!S)return false;const st=screenState();return st.sec>=lim*60+(st.ext||0)&&!st.ok}
-function scrTick(){const now=performance.now(),dt=(now-SCR_T)/1000;SCR_T=now;if(document.hidden||!S)return;const st=screenState();st.sec+=Math.min(dt,12);scrSave(st);scrCheck()}
+function scrSave(st){try{LS.setItem('hmj-screen-'+SLOT,JSON.stringify(st))}catch(e){}}
+function scrOver(){if(TEST)return false;const lim=scrCfg().lim;if(!lim||!S)return false;const st=screenState();return st.sec>=lim*60+(st.ext||0)&&!st.ok}
+function scrTick(){const now=performance.now(),dt=(now-SCR_T)/1000;SCR_T=now;if(TEST||document.hidden||!S)return;const st=screenState();st.sec+=Math.min(dt,12);scrSave(st);scrCheck()}
 /* vérifie tout de suite (au lancement, au retour dans l'appli, avant chaque match…) : fermer/relancer ne remet plus rien à zéro */
 function scrCheck(){if(scrOver()&&!document.querySelector('.scrlock'))screenLock()}
 setInterval(scrTick,5000);

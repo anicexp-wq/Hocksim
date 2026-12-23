@@ -1,8 +1,8 @@
 /* ======================= CROSSES & CRÉATURES (3D) : personnages, arènes, animations, caméra, dés =======================
    Tout est construit par le code (aucune image). Si la 3D n'est pas disponible, l'écran 2D du fichier 55 prend le relais. */
-const C3={r:null,bad:false,act:false,figs:{},geoC:{},por:{},tex:{},dec:{},q:2,slow:0,err:'',lost:0,pref:(()=>{try{return localStorage.getItem('hmj-cc3d')!=='0'}catch(e){return true}})()};
+const C3={r:null,bad:false,act:false,figs:{},geoC:{},por:{},tex:{},dec:{},q:2,slow:0,err:'',lost:0,pref:(()=>{try{return LS.getItem('hmj-cc3d')!=='0'}catch(e){return true}})()};
 /* la 3D des créatures a son propre réglage : elle ne dépend pas de celui des matchs */
-function c3Set(on){C3.pref=on;try{localStorage.setItem('hmj-cc3d',on?'1':'0')}catch(e){}if(on){C3.bad=false;C3.lost=0;C3.err='';C3.q=Math.max(1,C3.q)}c3Again()}
+function c3Set(on){C3.pref=on;try{LS.setItem('hmj-cc3d',on?'1':'0')}catch(e){}if(on){C3.bad=false;C3.lost=0;C3.err='';C3.q=Math.max(1,C3.q)}c3Again()}
 /* relance l'affichage du match en cours sans toucher à la partie */
 function c3Again(){const w=$('#ccw');if(!CX||CX.dead||!w)return;try{c3Stop()}catch(e){console.warn(e)}c3Start(CX.G,w)}
 /* le téléphone a coupé la 3D : on la relance, plus légère, jusqu'à 3 fois */

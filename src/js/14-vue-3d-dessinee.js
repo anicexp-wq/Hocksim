@@ -1,7 +1,7 @@
 /* ---------- match en 3D (vue TV en direct) ---------- */
-const L3={on:(()=>{try{return localStorage.getItem('hmj-3d')!=='0'}catch(e){return true}})(),mode:(()=>{try{return localStorage.getItem('hmj-cam')||'auto'}catch(e){return 'auto'}})(),camX:null,tgt:null,roster:null,bl:0,hd:null,last:0,ema:.016,lite:false,shake:0,trail:[],flash:0,dive:null};
+const L3={on:(()=>{try{return LS.getItem('hmj-3d')!=='0'}catch(e){return true}})(),mode:(()=>{try{return LS.getItem('hmj-cam')||'auto'}catch(e){return 'auto'}})(),camX:null,tgt:null,roster:null,bl:0,hd:null,last:0,ema:.016,lite:false,shake:0,trail:[],flash:0,dive:null};
 const CAMS={auto:['🔄','Caméra auto'],tv:['📺','Caméra TV'],hero:['⭐','Caméra joueur']};
-function l3Set(on){L3.on=on;try{localStorage.setItem('hmj-3d',on?'1':'0')}catch(e){}document.querySelectorAll('.cwrap').forEach(w=>{if(w.querySelector('#mpitch,#dpitch'))w.classList.toggle('v3',on)});document.querySelectorAll('[data-act="v3"]').forEach(b=>b.textContent=on?'2D':'3D');document.querySelectorAll('[data-act="cam3"]').forEach(b=>b.hidden=!on);L3.camX=null;L3.tgt=null}
+function l3Set(on){L3.on=on;try{LS.setItem('hmj-3d',on?'1':'0')}catch(e){}document.querySelectorAll('.cwrap').forEach(w=>{if(w.querySelector('#mpitch,#dpitch'))w.classList.toggle('v3',on)});document.querySelectorAll('[data-act="v3"]').forEach(b=>b.textContent=on?'2D':'3D');document.querySelectorAll('[data-act="cam3"]').forEach(b=>b.hidden=!on);L3.camX=null;L3.tgt=null}
 function turfCol(){const n=performance.now();if(!L3.turfT||n-L3.turfT>2000){L3.turf=getComputedStyle(document.documentElement).getPropertyValue('--turf').trim()||'#1D5FAA';L3.turfT=n}return L3.turf}
 function live3D(host,t,els,ball,roster,st){
   let cv=host.querySelector('canvas.m3d'); if(!cv){cv=document.createElement('canvas');cv.className='m3d';host.appendChild(cv)}

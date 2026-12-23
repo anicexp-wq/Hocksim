@@ -6,12 +6,14 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* deux parties séparées : U12 et U10 */
+/* rangement : en mode test, tout est lu et écrit à part (préfixe « test~ »), jamais dans les parties des enfants */
+let TEST=false;const RLS={getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v),removeItem:k=>window.localStorage.removeItem(k)},LS={getItem:k=>RLS.getItem((TEST?'test~':'')+k),setItem:(k,v)=>RLS.setItem((TEST?'test~':'')+k,v),removeItem:k=>RLS.removeItem((TEST?'test~':'')+k)};
 const SLOTS={u12:{cat:'U12',key:'hockey-manager-junior-u12-v1'},u10:{cat:'U10',key:'hockey-manager-junior-u10-v1'},u8:{cat:'U8',key:'hockey-manager-junior-u8-v1'}};
-const APP_V='v119';
-let SLOT=(()=>{try{return localStorage.getItem('hmj-slot')||'u12'}catch(e){return 'u12'}})();
+const APP_V='v120';
+let SLOT=(()=>{try{return LS.getItem('hmj-slot')||'u12'}catch(e){return 'u12'}})();
 const keyOf=()=>SLOTS[SLOT].key;
-function save(){try{localStorage.setItem(keyOf(),JSON.stringify(S))}catch(e){}}
-function load(){try{const r=localStorage.getItem(keyOf());return r?JSON.parse(r):null}catch(e){return null}}
+function save(){try{LS.setItem(keyOf(),JSON.stringify(S))}catch(e){}}
+function load(){try{const r=LS.getItem(keyOf());return r?JSON.parse(r):null}catch(e){return null}}
 const U10=['Anako','Namo','Louis','Liam','Arthur','Jules','Ulysse','Aaron','Thimoty','Augustin','Louka'];
 const catOf=()=>S&&S.cat?S.cat:SLOTS[SLOT].cat;
 const nPCDef=()=>catOf()==='U10'?3:4;
@@ -200,12 +202,13 @@ function migrate(){if(!S)return;
     const rest=CLUBS.filter(c=>!have.has(c[0]));rest.forEach((c,i)=>S.teams.push(mkTeam(S.teams.length,c[0],c[1],i<8?0:1)));
     S.teams.filter(t=>t.div<2).forEach(t=>{const s=DIVSTR[t.div]+rint(-5,5);t.att=s+rint(-3,3);t.def=s+rint(-3,3);t.mid=s+rint(-3,3);t.gk=s+rint(-2,4)})}S.cat=S.cat||SLOTS[SLOT].cat;if(S.pc&&S.pc.def)S.pc.def=S.pc.def.slice(0,nPCDef());S.autoSub=S.autoSub||'fatigue';if(S.hero===undefined){const e=S.players.find(p=>p.name==='Ereor');S.hero=e?e.id:null;S.heroMode=!!e}S.players.forEach(p=>{p.hist=p.hist||[];p.motm=p.motm||0;p.base=p.base||{att:p.att,def:p.def,vit:p.vit,tech:p.tech};p.xp=p.xp||0;p.pts=p.pts||0;p.ast=p.ast||0})}
 migrate();
-function switchSlot(sl){if(sl===SLOT||ui.match)return;if(S)save();SLOT=sl;try{localStorage.setItem('hmj-slot',sl)}catch(e){}S=load();migrate();ui.tab='club';ui.pick=null;ui.msg=null;render();window.scrollTo(0,0)}
-const slotSw=()=>`<div class="slotsw">${Object.entries(SLOTS).map(([k,v])=>`<button data-act="slot-sw" data-v="${k}" aria-pressed="${SLOT===k}">${v.cat}</button>`).join('')}</div>`;
+function switchSlot(sl){if(sl===SLOT||ui.match)return;if(S)save();SLOT=sl;try{LS.setItem('hmj-slot',sl)}catch(e){}S=load();migrate();ui.tab='club';ui.pick=null;ui.msg=null;render();window.scrollTo(0,0)}
+const slotSw=()=>`<div class="slotsw">${Object.entries(SLOTS).map(([k,v])=>`<button data-act="slot-sw" data-v="${k}" aria-pressed="${SLOT===k}">${v.cat}</button>`).join('')}${TEST?'':'<button data-act="testask" aria-label="Mode test pour les parents">🧪</button>'}</div>`;
 const ui={tab:'club',pick:null,match:null,spd:'normal',timer:null,msg:null,cam:false,hm:null};
 function crestHTML(t,big){const ini=t.name.replace(/^Les? /,'').slice(0,2).toUpperCase();return `<div class="crest${big?' big':''}" style="background:${t.color}">${esc(ini)}</div>`}
 
 function render(){
+  if(typeof testBar==='function')testBar();
   if(typeof scrCheck==='function')setTimeout(scrCheck,0);
   if(typeof VC!=='undefined'&&VC.on&&!ui.match)vcStop();
   syncNB();
@@ -223,7 +226,7 @@ function render(){
   try{({club:renderClub,equipe:renderTeam,train:renderTrain,classement:renderTable,joueurs:renderPlayers,match:renderMatch,duo:renderDuo})[ui.tab]()}catch(e){pageOops(e)}
 }
 /* filet de sécurité : si une page plante, on l'explique et on propose de réparer au lieu d'un écran vide */
-function pageOops(e){const msg=String(e&&e.message||e).slice(0,160),st=String(e&&e.stack||'').split('\n').slice(0,3).join(' | ').slice(0,300);try{localStorage.setItem('hmj-err',JSON.stringify({v:typeof APP_V!=='undefined'?APP_V:'?',tab:ui.tab,msg,st,t:Date.now()}))}catch(_){}console.error(e);
+function pageOops(e){const msg=String(e&&e.message||e).slice(0,160),st=String(e&&e.stack||'').split('\n').slice(0,3).join(' | ').slice(0,300);try{LS.setItem('hmj-err',JSON.stringify({v:typeof APP_V!=='undefined'?APP_V:'?',tab:ui.tab,msg,st,t:Date.now()}))}catch(_){}console.error(e);
   $('#app').innerHTML=`<div class="panel" style="text-align:center"><h2>😕 Oups, cette page a un souci</h2><p class="hint">Ta partie n’est pas perdue. Appuie sur « Réparer » : le jeu remet en ordre ce qui coince.</p>
    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn go" id="oopsFix">🔧 Réparer</button><button class="btn" id="oopsTab">⚽ Aller aux matchs</button></div>
    <p class="hint" style="margin-top:14px;font-size:11px;word-break:break-word">Message pour les parents (${typeof APP_V!=='undefined'?APP_V:''}, page ${esc(ui.tab)}) : ${esc(msg)}</p></div>`;

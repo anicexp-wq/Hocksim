@@ -140,9 +140,9 @@ function playReplay(o,done){
 
 /* ---------- sons : bruitages synthétisés, ambiance de foule et commentateur ---------- */
 const SND=(()=>{
-  let cfg={lv:2,voice:true}; try{Object.assign(cfg,JSON.parse(localStorage.getItem('hmj-snd')||'{}'))}catch(e){}
+  let cfg={lv:2,voice:true}; try{Object.assign(cfg,JSON.parse(LS.getItem('hmj-snd')||'{}'))}catch(e){}
   let ctx=null, master=null, fx=null, crowdG=null, crowdOn=false, noiseBuf=null, frVoice=null;
-  const saveCfg=()=>{try{localStorage.setItem('hmj-snd',JSON.stringify(cfg))}catch(e){}};
+  const saveCfg=()=>{try{LS.setItem('hmj-snd',JSON.stringify(cfg))}catch(e){}};
   function unlock(){
     try{
       if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);

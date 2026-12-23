@@ -1,8 +1,8 @@
 /* ======================= v94 : VRAIE 3D (WebGL) · animations · réalisation télé · effets spéciaux ======================= */
-const G3={pref:(()=>{try{return localStorage.getItem('hmj-gl')!=='0'}catch(e){return true}})(),tv:(()=>{try{return localStorage.getItem('hmj-tv')!=='0'}catch(e){return true}})(),
+const G3={pref:(()=>{try{return LS.getItem('hmj-gl')!=='0'}catch(e){return true}})(),tv:(()=>{try{return LS.getItem('hmj-tv')!=='0'}catch(e){return true}})(),
   fail:false,r:null,q:2,figs:{},cache:{},ema:.016,slowT:0,busy:false,fx:[],tLast:0};
-function g3Set(on){G3.pref=on;try{localStorage.setItem('hmj-gl',on?'1':'0')}catch(e){}if(on){G3.q=2;G3.fail=false}else g3Hide()}
-function tvSet(on){G3.tv=on;try{localStorage.setItem('hmj-tv',on?'1':'0')}catch(e){}}
+function g3Set(on){G3.pref=on;try{LS.setItem('hmj-gl',on?'1':'0')}catch(e){}if(on){G3.q=2;G3.fail=false}else g3Hide()}
+function tvSet(on){G3.tv=on;try{LS.setItem('hmj-tv',on?'1':'0')}catch(e){}}
 function g3Hide(){if(G3.r&&G3.r.domElement)G3.r.domElement.style.display='none'}
 function g3Load(){if(window.THREE)return true;const el=document.getElementById('three-src');if(!el)return false;try{const s=document.createElement('script');s.textContent=el.textContent;document.head.appendChild(s)}catch(e){}return !!window.THREE}
 function g3Wanted(){return G3.pref&&!G3.fail&&G3.q>0}

@@ -1,6 +1,6 @@
 /* ======================= MATCH À 2 EN DIRECT (écran) : côte à côte (téléphone couché) ou face à face (posé à plat) ======================= */
 let VS=null;const VSK=['#2FA8FF','#FF4F9E'],VS_LV=['Facile','Moyen','Fort'];
-const vsJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}},vsPut=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
+const vsJ=(k,d)=>{try{return JSON.parse(LS.getItem(k)||'null')||d}catch(e){return d}},vsPut=(k,o)=>{try{LS.setItem(k,JSON.stringify(o))}catch(e){}};
 function vsKid(k){const T=duoTeam(k),h=T.hero&&dById(T,T.hero);return {k,cat:SLOTS[k].cat,T,h,name:h?first(h):SLOTS[k].cat,color:T.color}}
 const vsRk={u12:2,u10:1,u8:0};
 function vsOpt(){const ks=Object.keys(SLOTS),o=vsJ('hmj-vs',null)||{a:SLOT,b:ks.find(k=>k!==SLOT&&slotData(k))||ks.find(k=>k!==SLOT),mode:'vs',n:6,half:120,bonus:1,lv:1,help:null};if(!SLOTS[o.a])o.a=ks[0];if(!SLOTS[o.b])o.b=ks[1];return o}
@@ -116,7 +116,7 @@ function vsFlat(c,P,W,H,G,K,o){const line=(L,cl)=>{c.beginPath();let on=false;L.
 function vsStats(){const G=VS.G,R=[['Tirs','sh'],['Passes réussies','ok'],['Balles gagnées','tk'],['Dribbles','dr'],['Arrêts','sv'],['Corners courts','pc']];return `<table class="vsst">${R.map(([n,k])=>`<tr><b></b><td class="${G.st[0][k]>G.st[1][k]?'w':''}">${G.st[0][k]}</td><th>${n}</th><td class="${G.st[1][k]>G.st[0][k]?'w':''}">${G.st[1][k]}</td></tr>`).join('')}</table>`}
 const vsScore=()=>{const G=VS.G;return `<p class="vssc"><b style="--c:${G.T[0].color}">${esc(G.T[0].name)}</b><span>${G.score[0]} – ${G.score[1]}</span><b style="--c:${G.T[1].color}">${esc(G.T[1].name)}</b></p>`};
 function vsHalf(){SND.whistle(2);const o=VS.el.querySelector('.vsov');o.hidden=false;o.innerHTML=`<div><h2>⏱️ Mi-temps</h2>${vsScore()}${vsStats()}<button class="btn go bigbtn" data-act="vshalf">▶ 2e mi-temps</button></div>`}
-function vsReward(k,coins,pack){const d=k===SLOT?S:loadSlot(k);if(!d)return false;d.coins=(d.coins||0)+coins;if(pack)d.packs=(d.packs||0)+1;if(k===SLOT)save();else try{localStorage.setItem(SLOTS[k].key,JSON.stringify(d))}catch(e){}return true}
+function vsReward(k,coins,pack){const d=k===SLOT?S:loadSlot(k);if(!d)return false;d.coins=(d.coins||0)+coins;if(pack)d.packs=(d.packs||0)+1;if(k===SLOT)save();else try{LS.setItem(SLOTS[k].key,JSON.stringify(d))}catch(e){}return true}
 function vsEnd2(){const G=VS.G,o=VS.o,w=G.score[0]>G.score[1]?0:G.score[1]>G.score[0]?1:-1,key=[o.a,o.b].sort().join('|'),H=vsJ('hmj-duel',{});SND.whistle(3);
   if(G.coop){const h=H['c|'+key]=H['c|'+key]||{w:0,n:0};h.n++;if(w===0)h.w++}else{const h=H[key]=H[key]||{a:0,b:0,n:0},A=key.split('|')[0]===o.a?0:1;h.n++;if(w>=0)h[w===A?'a':'b']++}vsPut('hmj-duel',H);
   const day=new Date().toDateString(),R=vsJ('hmj-vsr',{});if(R.d!==day){R.d=day;R.n=0}R.n++;vsPut('hmj-vsr',R);let rw='';if(R.n<=4){const c=[o.a,o.b].map((k,i)=>G.coop?(w===0?15+5*o.lv:8):w===i?15:w<0?12:10),L=[o.a,o.b].map((k,i)=>vsReward(k,c[i],R.n===1)?`${esc(VS.names[i])} +${c[i]} 🪙${R.n===1?' et 1 pochette 🎁':''}`:'').filter(Boolean);if(L.length)rw=`<p>${L.join('<br>')}</p>`}else rw='<p class="hint">Les récompenses reviennent demain. Mais on peut encore jouer !</p>';

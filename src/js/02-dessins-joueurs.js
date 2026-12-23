@@ -63,7 +63,7 @@ function figSide(o){
 function viewFor(fx,fz,th){const Fx=Math.sin(th),Fz=Math.cos(th),n=Math.hypot(fx,fz)||1,d=(fx*Fx+fz*Fz)/n;if(d>.5)return ['back',false];if(d<-.5)return ['front',false];return ['side',(fx*Math.cos(th)-fz*Math.sin(th))<0]}
 
 /* ---------- style graphique : classique ou manga (shōnen) ---------- */
-let STYLE=(()=>{try{return localStorage.getItem('hmj-style')||'classic'}catch(e){return 'classic'}})();
+let STYLE=(()=>{try{return LS.getItem('hmj-style')||'classic'}catch(e){return 'classic'}})();
 const HAIRX=HAIR.concat(['#E8E4D8','#C62828','#1E5BD8','#E35AA8','#2E9E5B','#6B3FA0','#F2D27A','#C4521E','#9AA3AE','#24366E']), SKINX=SKIN.concat(['#FFE0C8','#4A2C1C','#B57A4E']);
 const EYES=['#5B3A1E','#2F6FD6','#2E9E5B','#8A6A2E','#C9871A','#7B4DC4'];
 const ACCS=[['none','Aucun'],['band','Bandeau'],['glasses','Lunettes'],['wrist','Poignets'],['bandwrist','Bandeau + poignets']];
@@ -89,7 +89,7 @@ function lookDef(o){const key=String(o.seed)+'|'+(o.nm||'');if(LK_DEF[key])retur
     stick:pk(['#2d2d2d','#2d2d2d','#E53935','#1E88E5','#FDD835','#8E24AA','#FF6D00','#FFFFFF','#1E9E68','#E35AA8']),
     ht:pk(['s','m','m','l']),bd:pk(['thin','n','n','big'])};
   return LK_DEF[key]=d}
-function setStyle(st){STYLE=st;try{localStorage.setItem('hmj-style',st)}catch(e){}document.body.classList.toggle('manga',st==='manga');document.body.classList.toggle('cartoon',st==='cartoon')}
+function setStyle(st){STYLE=st;try{LS.setItem('hmj-style',st)}catch(e){}document.body.classList.toggle('manga',st==='manga');document.body.classList.toggle('cartoon',st==='cartoon')}
 function lookParts(o){
   const L=o.look||{},D=lookDef(o),skin=SKINX[L.skin??D.skin]||SKIN[0],hair=HAIRX[L.hc??D.hc]||HAIR[0];
   const style=L.hair??D.hair, jersey=o.gk?'#2B3A4F':o.color;

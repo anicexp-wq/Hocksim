@@ -36,8 +36,8 @@ const DAILY=[
 function dayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function weekKey(d=new Date()){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());const dow=(t.getDay()+6)%7;t.setDate(t.getDate()-dow);return dayKey(t)}
 function dailyToday(){const k=dayKey(),h=Math.abs(hsh('jour'+k));const sc=DAILY[h%DAILY.length];return {...sc,left:isU8()?Math.max(5,Math.round(sc.left*.65)):sc.left,key:k}}
-function dailyRec(){try{return JSON.parse(localStorage.getItem('hmj-daily')||'{}')}catch(e){return {}}}
-function dailySaveRec(r){try{localStorage.setItem('hmj-daily',JSON.stringify(r))}catch(e){}}
+function dailyRec(){try{return JSON.parse(LS.getItem('hmj-daily')||'{}')}catch(e){return {}}}
+function dailySaveRec(r){try{LS.setItem('hmj-daily',JSON.stringify(r))}catch(e){}}
 function dailyOpp(){const ids=divIds(S.div).filter(id=>id!==0&&!team(id).special);return ids.length?ids[Math.abs(hsh('opp'+dayKey()))%ids.length]:1}
 function dailyText(sc){return sc.t.replace('{r}',sc.left)}
 function openDaily(){const sc=dailyToday(),R0=dailyRec(),d=(R0.days||{})[sc.key]||{},me=d[SLOT],wk=(R0.weeks||{})[weekKey()]||{},opp=team(dailyOpp()),m=$('#modal');m.hidden=false;

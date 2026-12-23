@@ -6,13 +6,13 @@ function readOn(){return S&&(S.readAloud??isU8())}
 function readText(el){const t=(el.innerText||'').replace(/[🔊✕]/g,'').replace(/\s+/g,' ').trim();if(!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.slice(0,600));u.lang='fr-FR';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 new MutationObserver(()=>{if(!readOn())return;document.querySelectorAll('#modal .box,.tipcard,#sheet .sheetin,.chain,.taunt').forEach(b=>{if(b.querySelector(':scope>.readbtn'))return;const r=document.createElement('button');r.className='readbtn';r.type='button';r.textContent='🔊';r.setAttribute('aria-label','Lire à voix haute');r.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();readText(b)},true);b.prepend(r)})}).observe(document.body,{childList:true,subtree:true});
 /* ---------- classement de la famille ---------- */
-function slotData(k){if(k===SLOT)return S;try{return JSON.parse(localStorage.getItem(SLOTS[k].key)||'null')}catch(e){return null}}
+function slotData(k){if(k===SLOT)return S;try{return JSON.parse(LS.getItem(SLOTS[k].key)||'null')}catch(e){return null}}
 function famStat(o){if(!o||!o.players)return null;const h=o.players.find(p=>p.id===o.hero)||null,lv=h?lvlOf(h):1,coll=Object.values(o.coll||{}).filter(n=>n>0).length+Object.keys(o.rivCards||{}).length,bad=Object.keys(o.badges||{}).length,tit=(o.palmares||[]).length;
   return {name:h?first(h):(o.teams&&o.teams[0]?o.teams[0].name:'?'),cat:o.cat,lv,goals:h?(h.goals||0):0,coll,bad,tit,season:o.season||1,score:lv*10+(h?(h.goals||0):0)*2+coll*3+bad*5+tit*25+((o.season||1)-1)*10}}
-function famUpdate(){const mo=new Date().toISOString().slice(0,7);let F={};try{F=JSON.parse(localStorage.getItem('hmj-family')||'{}')}catch(e){}F.hist=F.hist||[];
+function famUpdate(){const mo=new Date().toISOString().slice(0,7);let F={};try{F=JSON.parse(LS.getItem('hmj-family')||'{}')}catch(e){}F.hist=F.hist||[];
   const cur={};Object.keys(SLOTS).forEach(k=>{const st=famStat(slotData(k));if(st)cur[k]=st.score});
   if(F.month&&F.month!==mo){let best=null,bd=-1;Object.keys(cur).forEach(k=>{const d=cur[k]-((F.base||{})[k]||0);if(d>bd){bd=d;best=k}});if(best){const st=famStat(slotData(best));F.hist.unshift({m:F.month,k:best,n:st.name,d:bd})}F.month=null}
-  if(!F.month){F.month=mo;F.base=cur}Object.keys(cur).forEach(k=>{if(F.base[k]==null)F.base[k]=cur[k]});try{localStorage.setItem('hmj-family',JSON.stringify(F))}catch(e){}return {F,cur}}
+  if(!F.month){F.month=mo;F.base=cur}Object.keys(cur).forEach(k=>{if(F.base[k]==null)F.base[k]=cur[k]});try{LS.setItem('hmj-family',JSON.stringify(F))}catch(e){}return {F,cur}}
 function openFamily(){save();const {F,cur}=famUpdate(),rows=Object.keys(SLOTS).map(k=>({k,st:famStat(slotData(k))})).filter(r=>r.st),mon=rows.map(r=>({...r,d:cur[r.k]-(F.base[r.k]||0)})).sort((a,b)=>b.d-a.d);
   const mname=new Date().toLocaleDateString('fr-BE',{month:'long'}),md=$('#modal');md.hidden=false;
   md.innerHTML=`<div class="box mid fit" role="dialog" aria-modal="true" aria-label="Classement de la famille"><div class="row" style="justify-content:space-between;flex:none"><h2>👨‍👩‍👧‍👦 Classement de la famille</h2><button class="btn go" data-act="closeinfo">Fermer</button></div>

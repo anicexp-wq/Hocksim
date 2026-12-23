@@ -47,7 +47,7 @@ const FEAT=[
  {k:'backup',h:'famille',ic:'💾',n:'Sauvegarde',d:'Garde une copie de tes parties.',at:0,act:'backup'},
  {k:'settings',h:'famille',ic:'⚙️',n:'Réglages',d:'Son, difficulté, moteur de match, temps d’écran…',at:0,act:'settings'},
  {k:'reset',h:'famille',ic:'🗑️',n:'Recommencer une partie',d:'Efface cette partie '+'(attention !)',at:0,act:'reset'}];
-const featOn=f=>progP()>=f.at&&(!f.show||f.show());
+const featOn=f=>(progP()>=f.at||TEST&&S&&S.tAll)&&(!f.show||f.show());
 function featsNew(){S.seenF=S.seenF||{};return FEAT.filter(f=>f.n&&progP()>=f.at&&(!f.show||f.show())&&!S.seenF[f.k])}
 function hubsMigrate(){if(!S||S.uiv)return;S.uiv=1;S.seenF={};S.openF={};FEAT.forEach(f=>{if(progP()>=f.at){S.seenF[f.k]=1;S.openF[f.k]=1}});S.cm={club:1,match:1,team:1,train:1}}
 function hubBadge(h){const L=FEAT.filter(f=>f.h===h&&featOn(f));const nw=L.filter(f=>f.n&&!(S.openF||{})[f.k]).length;
@@ -56,7 +56,7 @@ function hubBadge(h){const L=FEAT.filter(f=>f.h===h&&featOn(f));const nw=L.filte
 function hubGridHTML(){return `<div class="hubgrid">${Object.entries(HUBS).map(([k,[ic,n,d]])=>`<button class="hubt" data-act="hub" data-v="${k}"><span class="hic">${ic}</span><b>${n}</b><small>${d}</small>${hubBadge(k)}</button>`).join('')}</div>`}
 function openHub(h){const [ic,n]=HUBS[h],P=progP(),m=$('#modal');S.openF=S.openF||{};S.seenF=S.seenF||{};
   const items=FEAT.filter(f=>f.h===h&&(!f.show||f.show()));
-  const body=items.map(f=>{if(P<f.at){const j=f.at-P;return f.n?`<div class="hubi lock"><span>🔒</span><div><b>${esc(f.n)}</b><small>S’ouvre dans ${j} journée${j>1?'s':''}</small></div></div>`:''}
+  const body=items.map(f=>{if(P<f.at&&!(TEST&&S.tAll)){const j=f.at-P;return f.n?`<div class="hubi lock"><span>🔒</span><div><b>${esc(f.n)}</b><small>S’ouvre dans ${j} journée${j>1?'s':''}</small></div></div>`:''}
     const nw=f.n&&!S.openF[f.k];S.openF[f.k]=1;S.seenF[f.k]=1;
     if(f.html){const hh=f.html();return hh?`<div class="hubblk">${hh}</div>`:''}
     const bd=f.badge?f.badge():'';return `<button class="hubi" data-act="${f.act}"${f.v?` data-v="${f.v}"`:''}><span>${f.ic}</span><div><b>${esc(f.n)}${nw?' <em class="newp">NOUVEAU</em>':''}</b><small>${esc(f.d)}</small></div>${bd?`<i class="hbd">${esc(String(bd))}</i>`:''}</button>`}).join('');
@@ -138,6 +138,7 @@ document.addEventListener('click',e=>{
   else if(a==='autosub'){S.autoSub=v;if(ui.match){const el=$('#autoSeg');if(el)el.innerHTML=autoSubSeg();if($('#editor'))refreshEditor();say(ui.match.shownMin||0,`Changements automatiques : ${AUTOSUB[v][0].toLowerCase()}.`,'info')}else{save();refreshEditor()}}
   else if(a==='pause'){if(ui.match&&!ui.match.done&&!ui.hm&&!PCG)openBreak('pause')}
   else if(a==='pclive'){S.pcLive=v==='1';save();refreshEditor()}
+  else if(/^test/.test(a)&&testClick(a,v)){}
   else if(a==='slot-sw'){switchSlot(v)}
   else if(a==='pview'){ui.pview=v;render()}
   else if(a==='gstyle'){if(STYLE===v)return;const inLook=!!$('.lookbox');const inSet=!!$('#modal .box[aria-label="Réglages"]');setStyle(v);L3.roster=null;render();if(inLook)openLook();else if(inSet)openSettings();toast(v==='manga'?'⚡ Style manga activé':v==='cartoon'?'🎨 Style cartoon activé':'🖍️ Style classique activé')}
@@ -211,7 +212,7 @@ document.addEventListener('click',e=>{
   else if(a==='setfun'){S.funny=v==='1';save();openSettings()}
   else if(a==='setv3'){if(v==='gl'){g3Set(true);l3Set(true)}else{g3Set(false);l3Set(v==='1')}openSettings()}
   else if(a==='settv'){tvSet(v==='1');openSettings()}
-  else if(a==='setcam'){L3.mode=v;try{localStorage.setItem('hmj-cam',v)}catch(e){}openSettings()}
+  else if(a==='setcam'){L3.mode=v;try{LS.setItem('hmj-cam',v)}catch(e){}openSettings()}
   else if(a==='setlite'){L3.lite=v==='1';openSettings()}
   else if(a==='setstory'){S.storyOff=v==='0';save();openSettings()}
   else if(a==='setchant'){S.chantOn=v==='1';save();openSettings()}
@@ -249,7 +250,7 @@ document.addEventListener('click',e=>{
   else if(a==='hspec'){const H=heroP();if(H){S.heroSpec=S.heroSpec||{};S.heroSpec.k=v;save();openLook()}}
   else if(a==='v3'){l3Set(!L3.on)}
   else if(a==='fsm'){FS.off=false;fsEnter(true)}
-  else if(a==='cam3'){const ks=Object.keys(CAMS);L3.mode=ks[(ks.indexOf(L3.mode)+1)%ks.length];try{localStorage.setItem('hmj-cam',L3.mode)}catch(e){}b.textContent=CAMS[L3.mode][0];toast(`${CAMS[L3.mode][0]} ${CAMS[L3.mode][1]}`)}
+  else if(a==='cam3'){const ks=Object.keys(CAMS);L3.mode=ks[(ks.indexOf(L3.mode)+1)%ks.length];try{LS.setItem('hmj-cam',L3.mode)}catch(e){}b.textContent=CAMS[L3.mode][0];toast(`${CAMS[L3.mode][0]} ${CAMS[L3.mode][1]}`)}
   else if(a==='vrec'){recVoice()}
   else if(a==='vplay'){const H=heroP();if(H&&H.look&&H.look.voice)SND.playVoice(H.look.voice)}
   else if(a==='vdel'){const H=heroP();if(H&&H.look){delete H.look.voice;save();openLook()}}
@@ -386,6 +387,6 @@ document.addEventListener('click',e=>{
     if(S.euroNext===S.season)euroCreate();if(S.worldNext===S.season)worldCreate();newRival();ui.bossGo=false;ui.schoolGo=false;
     save();render();if(!(navigator.webdriver&&!/story/.test(location.search)))setTimeout(()=>growthScene(grow,up),700);
   }
-  else if(a==='reset'){if(confirm(`Effacer la partie ${catOf()} et recommencer ?`)){try{localStorage.removeItem(keyOf())}catch(e){}S=null;ui.tab='club';render()}}
+  else if(a==='reset'){if(confirm(`Effacer la partie ${catOf()} et recommencer ?`)){try{LS.removeItem(keyOf())}catch(e){}S=null;ui.tab='club';render()}}
 });
 render();

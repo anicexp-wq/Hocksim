@@ -1,5 +1,5 @@
 /* ---------- match amical à 2 ---------- */
-function loadSlot(k){try{const r=localStorage.getItem(SLOTS[k].key);return r?JSON.parse(r):null}catch(e){return null}}
+function loadSlot(k){try{const r=LS.getItem(SLOTS[k].key);return r?JSON.parse(r):null}catch(e){return null}}
 function amicalOpts(){
   const o=[];
   for(const k of Object.keys(SLOTS)){const st=k===SLOT?S:loadSlot(k);if(st&&st.teams&&st.players)o.push({id:'s:'+k,label:`${SLOTS[k].cat} · ${st.teams[0].name} (ma partie)`,team:()=>soTeamSave(st)})}
@@ -68,7 +68,7 @@ function lookRandom(){const H=heroP();if(!H)return;const L=lookOf(H),r=n=>Math.f
 
 /* ---------- sauvegarde ---------- */
 const b64e=s=>btoa(unescape(encodeURIComponent(s))), b64d=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
-function backupData(){if(S)save();const o={app:'hockey-manager-junior',v:1,date:new Date().toISOString(),slot:SLOT,slots:{}};for(const k of Object.keys(SLOTS)){try{o.slots[k]=localStorage.getItem(SLOTS[k].key)}catch(e){o.slots[k]=null}}return JSON.stringify(o)}
+function backupData(){if(S)save();const o={app:'hockey-manager-junior',v:1,date:new Date().toISOString(),slot:SLOT,slots:{}};for(const k of Object.keys(SLOTS)){try{o.slots[k]=LS.getItem(SLOTS[k].key)}catch(e){o.slots[k]=null}}return JSON.stringify(o)}
 function bkMsg(t){const e=$('#bkmsg');if(e){e.hidden=false;e.textContent=t}}
 function openBackup(){
   const m=$('#modal'); m.hidden=false;
@@ -87,8 +87,8 @@ function restoreBackup(txt){
   let o; try{const t=txt.trim();o=JSON.parse(t.startsWith('{')?t:b64d(t))}catch(e){return bkMsg('Code ou fichier illisible.')}
   if(!o||o.app!=='hockey-manager-junior'||!o.slots) return bkMsg('Ce n’est pas une sauvegarde Hockey Manager Junior.');
   if(!confirm('Remplacer les parties de cet appareil par cette sauvegarde ?')) return;
-  for(const k of Object.keys(SLOTS)){try{if(o.slots[k])localStorage.setItem(SLOTS[k].key,o.slots[k]);else localStorage.removeItem(SLOTS[k].key)}catch(e){}}
-  SLOT=SLOTS[o.slot]?o.slot:'u12'; try{localStorage.setItem('hmj-slot',SLOT)}catch(e){}
+  for(const k of Object.keys(SLOTS)){try{if(o.slots[k])LS.setItem(SLOTS[k].key,o.slots[k]);else LS.removeItem(SLOTS[k].key)}catch(e){}}
+  SLOT=SLOTS[o.slot]?o.slot:'u12'; try{LS.setItem('hmj-slot',SLOT)}catch(e){}
   S=load(); migrate(); ui.tab='club'; closeModal(); render(); toast('💾 Sauvegarde chargée !');
 }
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='bkfile'&&e.target.files[0]){const r=new FileReader();r.onload=()=>restoreBackup(String(r.result));r.readAsText(e.target.files[0])}});
