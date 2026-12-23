@@ -1315,3 +1315,4 @@ button,.btn,.tok,.fsbt{touch-action:manipulation}
 #ccban.goal{top:68%}
 .ccnew{display:flex;gap:12px;align-items:center;background:linear-gradient(100deg,#7a2fd0,#d9356f);border-radius:16px;padding:10px 14px;margin:10px 0;text-align:left}.ccnew i{font-style:normal;font-size:34px}.ccnew p{margin:0;font-size:15px;line-height:1.35}
 .ccpop{animation:ccpop .28s ease-out}@keyframes ccpop{from{opacity:0;transform:scale(.8)}}
+.cc3i{background:#3a2a10;border:2px solid #ffc928;border-radius:16px;padding:12px 14px;margin:0 0 14px;color:#fff}.cc3i p{margin:0 0 10px;font-size:15px;line-height:1.4}
