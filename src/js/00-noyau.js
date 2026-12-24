@@ -14,7 +14,7 @@ const SLOTS={u12:{cat:'U12',key:'hockey-manager-junior-u12-v1'},u10:{cat:'U10',k
 /* les équipes visibles d'ici : les enfants ne voient pas l'équipe Test dans leurs classements et leurs duels */
 const slotKs=()=>Object.keys(SLOTS).filter(k=>k!=='test'||SLOT==='test'),slotLb=k=>SLOTS[k].lb||SLOTS[k].cat;
 try{['u12','u10','u8'].forEach(k=>window.localStorage.removeItem('test~hockey-manager-junior-'+k+'-v1'))}catch(e){}
-const APP_V='v127';
+const APP_V='v128';
 let SLOT=(()=>{try{return RLS.getItem('hmj-slot')||'u12'}catch(e){return 'u12'}})();
 const keyOf=()=>SLOTS[SLOT].key;
 function save(){try{LS.setItem(keyOf(),JSON.stringify(S))}catch(e){}}
