@@ -26,6 +26,7 @@ et met à jour la version du cache dans `sw.js`. La nouvelle version s'affiche �
 | équipe « Test » | 4e partie, à côté de U12, U10 et U8. Toujours lire et écrire par `LS` (fichier 00), jamais `localStorage` : c’est lui qui empêche l’équipe Test d’écrire chez les enfants. |
 | `src/js/54b-creatures-peuples.js`, `57b-creatures-peuples-3d.js` | Créatures : les 30 nouveaux peuples (tableau `CCNEW` : caractère, pouvoir, panoplie amie, prénoms) et leurs personnages sculptés. Le peuple secret, les Extraterrestres, garde la clé `tau` dans les sauvegardes. |
 | `src/js/65-creatures-panoplies.js`, `66-creatures-ligue.js` | Créatures : les 60 objets communs, épiques et légendaires sculptés en 3D (définis dans `CCSET`, fichier 54, champ `ra` = rareté) ; la ligue à 4 divisions de 10 clubs (`CCCL` = les 39 clubs) et la Coupe. |
+| `src/js/68-creatures-cases.js` | Créatures : cases spéciales. Leçon à la première rencontre (`CCLES`), conseil du moment (`ccCase`) et marques sur le terrain. |
 | `src/js/67-creatures-fatigue.js` | Créatures : énergie, bobos, page « Qui joue ? », rotation par le coach, changements à la mi-temps (match rapide, ligue, Coupe, Aventure). |
 | `src/js/62-duel-moteur.js`, `63-duel-ecran.js` | Match à 2 en direct : moteur (physique de la balle, tirs, tacles, corners, bonus) et écran (deux commandes, côte à côte ou face à face). Test : `node tests/duel.mjs`. |
 | `src/vendor/three.min.js` | moteur 3D (three.js r160), chargé seulement quand la vue 3D réelle est utilisée |
