@@ -1,10 +1,11 @@
 
 /* ======================= CROSSES & CRÉATURES (tactique) : écarts entre les postes, marquage, interceptions, une-deux, tactiques, souffle, missions secrètes ======================= */
 /* ce que chaque poste sait faire : sh tir, pa passe, tk tacle, dr dribble, ct interception */
-const CCBN={but:{sh:1,tk:-1},pass:{pa:1,tk:-1},rap:{tk:-1},drb:{dr:1,tk:-1},def:{tk:1,ct:1,sh:-1},cost:{sh:-1},cog:{sh:-1,pa:-1},filo:{sh:-1,ct:1},lan:{sh:-1},soi:{sh:-1},lib:{pa:1,ct:1,sh:-1}};
+const CCBN={but:{sh:2,tk:-1},pass:{pa:1,tk:-1},rap:{tk:-1,sh:-1},drb:{dr:1,tk:-1},def:{tk:1,ct:1,sh:-1,pa:-1},cost:{sh:-1,pa:-1},cog:{sh:-1,pa:-1},filo:{sh:-1,ct:1},lan:{sh:-1},soi:{sh:-1},lib:{pa:1,ct:1,sh:-1}};
 const ccBn=(p,k)=>p.leg||p.gk?0:(CCBN[p.role]||{})[k]||0;
+const ccBG=(G,p,k)=>G.kind?0:ccBn(p,k);/* pas dans les défis du coach : ils ont leurs propres solutions */
 /* notes de 1 à 5 pour la fiche : [icône, nom, note] */
-function ccNotes(p){const k=n=>Math.max(1,Math.min(5,Math.round(n))),h=q=>p.sk.includes(q)?1:0;return [['🚀','Tir',k(7-p.ti+ccBn(p,'sh')+h('ca')-.5)],['🎯','Passe',k(6-p.te+ccBn(p,'pa')*1.3+h('la'))],['🤹','Dribble',k(5.5-p.te+ccBn(p,'dr')+h('gl'))],['👟','Vitesse',k(p.mv-3)],['🧲','Tacle',k(2.4+ccBn(p,'tk')+h('ta')+(p.fo-3)*.6)]]}
+function ccNotes(p){const k=n=>Math.max(1,Math.min(5,Math.round(n))),h=q=>p.sk.includes(q)?1:0;return [['🚀','Tir',k(7-p.ti+ccBn(p,'sh')+h('ca')-.5)],['🎯','Passe',k(6-p.te+ccBn(p,'pa')*1.3+h('la'))],['🤹','Dribble',k(5.5-p.te+ccBn(p,'dr')+h('gl'))],['👟','Vitesse',k(p.mv-2)],['🧲','Tacle',k(2.4+ccBn(p,'tk')+h('ta')+(p.fo-3)*.6)]]}
 /* compteurs du match, pour les missions */
 const ccCt=(G,s,k)=>{const C=G.cn=G.cn||[{},{}];C[s][k]=(C[s][k]||0)+1};
 /* ---------- tactiques ---------- */
@@ -43,8 +44,8 @@ function* ccJump(G,p,ox,oy){const L=ccGts(G,p);if(!L)return false;for(const q of
     ccGive(G,q);yield{e:'get',id:q.id};G.st[q.id].t++;ccCt(G,q.s,'ct');ccMo(G,q.s);yield{e:'cut',id:q.id,s:q.s,run:1};yield*ccCounter(G,q.s,q);G.over=true;yield{e:'turnover',s:p.s,why:'Balle volée'};return true}return false}
 /* ---------- le une-deux ---------- */
 const ccUdOk=(G,p)=>!G.kind&&ccRu(G,'u')&&!G.udn&&G.ball.o===p.id&&!p.gk&&!p.did&&p.st===0;
-function ccUdCells(G,p,r){const o=new Map();if(!ccUdOk(G,p)||r===p||r.s!==p.s||r.gk||r.st!==0)return o;const A=ccPassInfo(G,p,r);if(!A||A.d>6.4)return o;const R0=Math.min(p.role==='rap'?5:4,p.left+2),sx=p.x,sy=p.y;for(let y=sy-R0;y<=sy+R0;y++)for(let x=sx-R0;x<=sx+R0;x++){if(!ccIn(G,x,y)||ccCh(x,y,sx,sy)<2||ccAt(G,x,y)||ccMole(G,x,y))continue;p.x=x;p.y=y;const B=ccPassInfo(G,r,p);p.x=sx;p.y=sy;if(!B||B.d>6.4)continue;o.set(y*G.W+x,{need:B.need,p:A.p*B.p,hit:null})}return o}
-function* ccUd(G,p,r,cell){if(!ccUdCells(G,p,r).has(cell))return;const x=cell%G.W,y=(cell-x)/G.W,run=ccCh(x,y,p.x,p.y),left=p.left,rd=r.did;G.udn=1;yield{e:'say',t:`🔁 Une-deux ! ${p.name} et ${r.name}…`};if(!(yield*ccPass(G,p,r)))return;p.x=x;p.y=y;p.moved=true;ccPuff(G,p,4*run);yield{e:'dash',id:p.id,x,y};r.did=false;const ok=yield*ccPass(G,r,p);r.did=true;r.left=0;r.spr=0;if(!ok)return;p.did=false;p.left=Math.max(0,left-run);ccCt(G,p.s,'ud');yield{e:'ud',id:p.id,to:r.id};yield*ccFollow(G,p)}
+function ccUdCells(G,p,r){const o=new Map();if(!ccUdOk(G,p)||r===p||r.s!==p.s||r.gk||r.st!==0)return o;const A=ccPassInfo(G,p,r);if(!A||A.d>6.4||ccPN(G,p)>1)return o;G._ud=1;const R0=Math.min(p.role==='rap'?5:3,p.left+2),sx=p.x,sy=p.y;for(let y=sy-R0;y<=sy+R0;y++)for(let x=sx-R0;x<=sx+R0;x++){if(!ccIn(G,x,y)||ccCh(x,y,sx,sy)<2||ccAt(G,x,y)||ccMole(G,x,y))continue;p.x=x;p.y=y;const B=ccPassInfo(G,r,p);p.x=sx;p.y=sy;if(!B||B.d>6.4)continue;o.set(y*G.W+x,{need:B.need,p:A.p*B.p,hit:null})}G._ud=0;return o}
+function* ccUd(G,p,r,cell){if(!ccUdCells(G,p,r).has(cell))return;const x=cell%G.W,y=(cell-x)/G.W,run=ccCh(x,y,p.x,p.y),left=p.left,rd=r.did;G.udn=1;yield{e:'say',t:`🔁 Une-deux ! ${p.name} et ${r.name}…`};if(!(yield*ccPass(G,p,r)))return;p.x=x;p.y=y;p.moved=true;ccPuff(G,p,4*run);yield{e:'dash',id:p.id,x,y};r.did=false;G._ud=1;const I2=ccPassInfo(G,r,p);if(!I2){G._ud=0;return}const ok=yield*ccPass(G,r,p);G._ud=0;r.did=true;r.left=0;r.spr=0;if(!ok)return;p.did=false;p.run=(p.run||0)+run;p.left=Math.max(0,Math.min(2,left-run));ccCt(G,p.s,'ud');yield{e:'ud',id:p.id,to:r.id};yield*ccFollow(G,p)}
 /* ---------- changement en plein match ---------- */
 const CCNS=4,ccOffN=(G,s)=>(G.off||[]).filter(o=>o.p.s===s).length;
 const ccSubOk=(G,p)=>!G.kind&&ccRu(G,'s')&&!G.sbt&&p.s===G.side&&!p.gk&&!p.leg&&p.own!==1&&!p.inn&&!p.did&&!p.moved&&p.st===0&&G.ball.o!==p.id;

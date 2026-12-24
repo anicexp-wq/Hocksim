@@ -7,7 +7,7 @@ const CCEC=[
  {n:'Courir',m:'🏃',me:[['but',3,9]],foe:[],bl:[4,6],st:[
   {t:'Touche ton joueur.',go:()=>({p:2}),ok:()=>CX.sel===2},
   {t:'Les cases blanches : il peut y aller. Touche la balle pour la ramasser !',go:()=>ccEm(2,4,6),ok:G=>ccEh(G,2)},
-  {t:'Il lui reste des cases : cours encore vers leur but !',go:G=>ccEm(2,G.P[2].x,Math.max(3,G.P[2].y-2)),ok:G=>G.P[2].y<6}],fin:'Un joueur peut courir en plusieurs fois, tant qu’il lui reste des cases.'},
+  {t:'Il lui reste des cases : cours encore vers leur but !',go:G=>ccEm(2,G.P[2].x,Math.max(3,G.P[2].y-1)),ok:G=>G.P[2].y<6}],fin:'Un joueur peut courir en plusieurs fois, tant qu’il lui reste des cases.'},
  {n:'Passer',m:'🏑',me:[['pass',2,9],['but',5,6]],foe:[[2,6]],b:2,st:[
   {t:'Ton joueur a la balle. Un copain est mieux placé : touche-le !',go:()=>ccEs(2,()=>({p:3})),ok:G=>CX.tg===3||ccEh(G,3)},
   {t:'Le chiffre, c’est ta chance de réussir. Fais la passe !',go:()=>ccEt(2,3,'pass'),ok:G=>ccEh(G,3)},
@@ -57,7 +57,7 @@ const CCEC=[
   {t:'Ton défenseur est sur le chemin de la passe. Fais-le guetter !',go:()=>ccEs(2,()=>({s:'[data-cc="gt"]'})),ok:G=>!!G.P[2].gt||ccEl('cut')},
   {t:'Le cercle montre jusqu’où il peut bondir. Finis ton tour.',go:()=>({s:'[data-cc="end"]'}),end:1,ok:()=>CX.ask||ccEl('cut')},
   {t:'Ils font une passe ! Bondis dessus !',go:()=>CX.ask?{s:'[data-ans="1"]'}:null,ok:()=>ccEl('cut')}],fin:'Avec des guetteurs, tu joues aussi pendant le tour adverse ! Le Défenseur, le Filou et le Libéro bondissent plus loin.'},
- {n:'Le une-deux',m:'🔁',me:[['pass',4,9],['but',6,8]],foe:[[4,7],[1,3]],b:2,ru:'u',st:[
+ {n:'Le une-deux',m:'🔁',me:[['pass',4,8],['but',6,7]],foe:[[4,7],[1,3]],b:2,ru:'u',st:[
   {t:'Un adversaire te barre la route. Touche ton copain.',go:()=>ccEs(2,()=>({p:3})),ok:()=>CX.tg===3||!!CX.thr||ccEl('ud')},
   {t:'Choisis le une-deux !',go:()=>({s:'[data-cc="udgo"]'}),ok:()=>!!CX.thr||ccEl('ud')},
   {t:'Où veux-tu recevoir la balle ? Dans son dos, bien sûr !',go:G=>{const k=5*G.W+4;return CX.thr?CX.thr.c===k?{s:'[data-cc="thr2"]'}:{k}:null},ok:()=>ccEl('ud')}],fin:'Après un une-deux, ton joueur peut encore agir, et 2 passes d’un coup, ça donne +1 au tir. Une seule fois par tour.'},
