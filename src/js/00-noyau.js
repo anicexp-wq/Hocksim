@@ -9,16 +9,19 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* la 4e équipe (« Test ») : elle voit les parties des enfants mais n'écrit jamais dedans, et ses scores de famille sont rangés à part */
 const RLS={getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v),removeItem:k=>window.localStorage.removeItem(k)};
 const LSH=['hmj-family','hmj-famcup','hmj-daily','hmj-duel','hmj-ccduel','hmj-vsr','hmj-ccd','hmj-vs'],lsK=k=>typeof SLOT!=='undefined'&&SLOT==='test'&&LSH.includes(k)?'test~'+k:k;let NOSV=false;
-const LS={getItem:k=>RLS.getItem(k==='hmj-slot'?k:lsK(k)),setItem:(k,v)=>{if(NOSV||k!=='hmj-slot'&&SLOT==='test'&&k!==SLOTS.test.key&&Object.values(SLOTS).some(s=>s.key===k))return;RLS.setItem(k==='hmj-slot'?k:lsK(k),v)},removeItem:k=>RLS.removeItem(lsK(k))};
+/* dernière sauvegarde vue par CETTE fenêtre : si le jeu est ouvert deux fois (onglet + appli), une vieille fenêtre ne doit jamais écraser la plus récente */
+const SEEN={};
+const LS={getItem:k=>RLS.getItem(k==='hmj-slot'?k:lsK(k)),setItem:(k,v)=>{if(NOSV||k!=='hmj-slot'&&SLOT==='test'&&k!==SLOTS.test.key&&Object.values(SLOTS).some(s=>s.key===k))return;RLS.setItem(k==='hmj-slot'?k:lsK(k),v);SEEN[k]=v},removeItem:k=>RLS.removeItem(lsK(k))};
 const SLOTS={u12:{cat:'U12',key:'hockey-manager-junior-u12-v1'},u10:{cat:'U10',key:'hockey-manager-junior-u10-v1'},u8:{cat:'U8',key:'hockey-manager-junior-u8-v1'},test:{cat:'U12',lb:'Test',key:'hockey-manager-junior-test-v1'}};
 /* les équipes visibles d'ici : les enfants ne voient pas l'équipe Test dans leurs classements et leurs duels */
 const slotKs=()=>Object.keys(SLOTS).filter(k=>k!=='test'||SLOT==='test'),slotLb=k=>SLOTS[k].lb||SLOTS[k].cat;
 try{['u12','u10','u8'].forEach(k=>window.localStorage.removeItem('test~hockey-manager-junior-'+k+'-v1'))}catch(e){}
-const APP_V='v129';
+const APP_V='v130';
 let SLOT=(()=>{try{return RLS.getItem('hmj-slot')||'u12'}catch(e){return 'u12'}})();
 const keyOf=()=>SLOTS[SLOT].key;
-function save(){try{LS.setItem(keyOf(),JSON.stringify(S))}catch(e){}}
-function load(){try{const r=LS.getItem(keyOf());return r?JSON.parse(r):null}catch(e){return null}}
+const isOld=()=>{try{const k=keyOf(),c=LS.getItem(k);return SEEN[k]!==undefined&&c!=null&&c!==SEEN[k]}catch(e){return false}};
+function save(){if(document.hidden&&isOld())return;try{LS.setItem(keyOf(),JSON.stringify(S))}catch(e){}}
+function load(){try{const r=LS.getItem(keyOf());if(r)SEEN[keyOf()]=r;return r?JSON.parse(r):null}catch(e){return null}}
 const U10=['Anako','Namo','Louis','Liam','Arthur','Jules','Ulysse','Aaron','Thimoty','Augustin','Louka'];
 const catOf=()=>S&&S.cat?S.cat:SLOTS[SLOT].cat;
 const nPCDef=()=>catOf()==='U10'?3:4;
@@ -207,6 +210,10 @@ function migrate(){if(!S)return;
     const rest=CLUBS.filter(c=>!have.has(c[0]));rest.forEach((c,i)=>S.teams.push(mkTeam(S.teams.length,c[0],c[1],i<8?0:1)));
     S.teams.filter(t=>t.div<2).forEach(t=>{const s=DIVSTR[t.div]+rint(-5,5);t.att=s+rint(-3,3);t.def=s+rint(-3,3);t.mid=s+rint(-3,3);t.gk=s+rint(-2,4)})}S.cat=S.cat||SLOTS[SLOT].cat;if(S.pc&&S.pc.def)S.pc.def=S.pc.def.slice(0,nPCDef());S.autoSub=S.autoSub||'fatigue';if(S.hero===undefined){const e=S.players.find(p=>p.name==='Ereor');S.hero=e?e.id:null;S.heroMode=!!e}S.players.forEach(p=>{p.hist=p.hist||[];p.motm=p.motm||0;p.base=p.base||{att:p.att,def:p.def,vit:p.vit,tech:p.tech};p.xp=p.xp||0;p.pts=p.pts||0;p.ast=p.ast||0})}
 migrate();
+/* de retour dans une fenêtre dépassée : on reprend la partie là où l'autre fenêtre l'a laissée */
+function syncS(){if(!S||NOSV||!isOld())return false;if(ui.match||typeof VS!=='undefined'&&VS){NOSV=true;location.reload();return true}S=load();migrate();try{if(CX||document.querySelector('#ccr')){if(CX)CX.dead=true;CX=null;openCC()}else{closeModal();render()}}catch(e){console.warn(e)}toast('🔄 Ta partie a avancé dans une autre fenêtre : la voici à jour.');return true}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncS()});addEventListener('pageshow',e=>{if(e.persisted)syncS()});addEventListener('focus',()=>syncS());
+addEventListener('storage',e=>{if(e.key===keyOf()&&!document.hidden&&!ui.match&&!CX&&!(typeof VS!=='undefined'&&VS))syncS()});
 function switchSlot(sl){if(sl===SLOT||ui.match)return;if(S)save();SLOT=sl;try{LS.setItem('hmj-slot',sl)}catch(e){}S=load();migrate();ui.tab='club';ui.pick=null;ui.msg=null;try{openVs.o=null;ccChoose.p=null;openCo.p=null}catch(e){}render();window.scrollTo(0,0)}
 const slotSw=()=>`<div class="slotsw">${Object.entries(SLOTS).map(([k,v])=>`<button data-act="slot-sw" data-v="${k}" aria-pressed="${SLOT===k}">${slotLb(k)}</button>`).join('')}</div>`;
 const ui={tab:'club',pick:null,match:null,spd:'normal',timer:null,msg:null,cam:false,hm:null};
